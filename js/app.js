@@ -431,8 +431,8 @@
       }) + '"></label>' +
       (p.photo ? '<button type="button" class="link" ' + btnAttr(() => { if (confirm(T('Remove photo?', 'ଫଟୋ ହଟାଇବେ?'))) { delete p.photo; delete p.photoSmall; S.save(); render(); } }) + '>' + L('Remove', 'ହଟାନ୍ତୁ') + '</button>' : '') +
       '</div></div>' +
-      field('Name (English)', '<input name="nameEn" placeholder="Pt. Gatikrushna Mishra" value="' + esc(p.nameEn) + '">') +
-      field('<span class="od">ନାମ (ଓଡ଼ିଆ)</span>', '<input name="nameOd" class="od" placeholder="ପଣ୍ଡିତ ଗତିକୃଷ୍ଣ ମିଶ୍ର" value="' + esc(p.nameOd) + '">') +
+      field('Name (English)', '<input name="nameEn" autocomplete="name" value="' + esc(p.nameEn) + '">') +
+      field('<span class="od">ନାମ (ଓଡ଼ିଆ)</span>', '<input name="nameOd" class="od" value="' + esc(p.nameOd) + '">') +
       '<div class="two">' + field(L('Mobile', 'ମୋବାଇଲ'), '<input type="tel" inputmode="tel" name="phone" placeholder="98xxxxxxxx" value="' + esc(p.phone) + '">') + field(L('Area', 'ଅଞ୍ଚଳ'), '<input name="area" value="' + esc(p.area) + '">') + '</div>' +
       field(L('Visiting card line (English)', 'କାର୍ଡ ଲେଖା (ଇଂରାଜୀ)'), '<input name="cardLine" placeholder="All pujas, havan &amp; sanskars" value="' + esc(p.cardLine || '') + '">') +
       field(L('Visiting card line (Odia)', 'କାର୍ଡ ଲେଖା (ଓଡ଼ିଆ)'), '<input name="cardLineOd" class="od" placeholder="ସମସ୍ତ ପୂଜା, ହୋମ ଓ ସଂସ୍କାର" value="' + esc(p.cardLineOd || '') + '">') +

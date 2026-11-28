@@ -4,16 +4,14 @@ self.PS_CONFIG = {
   appNameOd: 'ପୁରୋହିତ ସାଥୀ',
   // When you publish an update on GitHub, raise this number (e.g. 1.3.0 -> 1.4.0)
   // and write what changed below. Phones see "Update available" and then "What's new".
-  version: '1.3.2',
+  version: '1.3.3',
   whatsNewEn: [
     'Maa photo now reads "Jai Maa Dakhinakali"',
-    'Example name in Profile: Pt. Gatikrushna Mishra',
     'PDF list follows the language you choose: Odia only, English only, or both. Phone numbers stay in English digits',
     'Panji up to 2226 with Odia festivals; Profile → Check for updates'
   ],
   whatsNewOd: [
     'ମା\'ଙ୍କ ଫଟୋ ତଳେ ଏବେ "ଜୟ ମା\' ଦକ୍ଷିଣାକାଳୀ"',
-    'ପ୍ରୋଫାଇଲରେ ଉଦାହରଣ ନାମ: ପଣ୍ଡିତ ଗତିକୃଷ୍ଣ ମିଶ୍ର',
     'ପିଡିଏଫ୍ ତାଲିକା ବଛା ଭାଷାରେ — କେବଳ ଓଡ଼ିଆ, କେବଳ ଇଂରାଜୀ କିମ୍ବା ଦୁହେଁ। ଫୋନ୍ ନମ୍ବର ଇଂରାଜୀ ଅଙ୍କରେ',
     '୨୨୨୬ ପର୍ଯ୍ୟନ୍ତ ପାଞ୍ଜି ଓ ପର୍ବପର୍ବାଣି; ପ୍ରୋଫାଇଲ → ଅପଡେଟ୍ ଦେଖନ୍ତୁ'
   ],
