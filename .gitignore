@@ -1,0 +1,6 @@
+# NEVER commit your signing key or the list of keys you sold
+keygen/private-key.pem
+keygen/*.pem
+keygen/issued-keys.csv
+*.pem
+.DS_Store

@@ -1,0 +1,124 @@
+// Trial + license key checks. Keys are signed with your private key (keygen/),
+// and the app only holds the matching public key, so it can check keys but not make them.
+(function () {
+  const EPOCH = Date.UTC(2024, 0, 1);
+  const DAY = 86400000;
+  const KEY_PREFIX = 'PS1-';
+  const PAYLOAD_LEN = 14;
+  const SIG_LEN = 64;
+  const LS = 'ps.license.v1';
+
+  function b64uDecode(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function normalizePhone(p) {
+    const d = String(p || '').replace(/\D/g, '');
+    return d.length >= 10 ? d.slice(-10) : '';
+  }
+
+  async function phoneTag(phone) {
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ps1:' + normalizePhone(phone))));
+    return h.slice(0, 6);
+  }
+
+  function cleanKey(key) {
+    let k = String(key || '').trim().replace(/\s+/g, '');
+    const m = k.match(/activate=([A-Za-z0-9_\-]+)/);
+    if (m) k = m[1];
+    if (k.toUpperCase().startsWith(KEY_PREFIX)) k = k.slice(KEY_PREFIX.length);
+    return k;
+  }
+
+  function dayToDate(d) { return new Date(EPOCH + d * DAY); }
+  function todayDay() { return Math.floor((Date.now() - EPOCH) / DAY); }
+
+  async function verifyKey(key, phone) {
+    if (!window.crypto || !crypto.subtle) return { valid: false, reason: 'insecure' };
+    if (!window.PS_PUBLIC_KEY) return { valid: false, reason: 'nopubkey' };
+    let bytes;
+    try { bytes = b64uDecode(cleanKey(key)); } catch (e) { return { valid: false, reason: 'format' }; }
+    if (bytes.length !== PAYLOAD_LEN + SIG_LEN || bytes[0] !== 1) return { valid: false, reason: 'format' };
+    const payload = bytes.slice(0, PAYLOAD_LEN);
+    const sig = bytes.slice(PAYLOAD_LEN);
+    let ok = false;
+    try {
+      const pub = await crypto.subtle.importKey('jwk', window.PS_PUBLIC_KEY, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+      ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, sig, payload);
+    } catch (e) { ok = false; }
+    if (!ok) return { valid: false, reason: 'signature' };
+    const dv = new DataView(payload.buffer);
+    const plan = payload[1];
+    const issued = dv.getUint16(2);
+    const expires = dv.getUint16(4);
+    const tag = payload.slice(6, 12);
+    const serial = dv.getUint16(12);
+    const want = await phoneTag(phone);
+    if (!normalizePhone(phone) || want.some((b, i) => b !== tag[i])) return { valid: false, reason: 'phone', serial };
+    const info = {
+      plan, serial,
+      issued: dayToDate(issued),
+      expires: expires === 0 ? null : dayToDate(expires)
+    };
+    if (expires !== 0 && todayDay() > expires) return Object.assign({ valid: false, reason: 'expired' }, info);
+    return Object.assign({ valid: true }, info);
+  }
+
+  function readStore() {
+    try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; }
+  }
+  function writeStore(s) { try { localStorage.setItem(LS, JSON.stringify(s)); } catch (e) {} }
+
+  function trialInfo() {
+    const s = readStore();
+    const now = Date.now();
+    if (!s.trialStart) { s.trialStart = now; s.maxSeen = now; writeStore(s); }
+    let clockBack = false;
+    if (s.maxSeen && now < s.maxSeen - DAY) clockBack = true;
+    if (!s.maxSeen || now > s.maxSeen) { s.maxSeen = now; writeStore(s); }
+    const days = (window.PS_CONFIG && PS_CONFIG.trialDays) || 15;
+    const used = Math.floor((Math.max(now, s.maxSeen) - s.trialStart) / DAY);
+    const left = clockBack ? 0 : Math.max(0, days - used);
+    return { start: new Date(s.trialStart), daysLeft: left, total: days, clockBack };
+  }
+
+  // Returns { mode: 'licensed' | 'trial' | 'expired', ... }
+  async function status() {
+    const s = readStore();
+    if (s.key && s.phone) {
+      const r = await verifyKey(s.key, s.phone);
+      if (r.valid) return { mode: 'licensed', license: r, phone: s.phone };
+      if (r.reason === 'expired') {
+        const t = trialInfo();
+        return { mode: 'expired', license: r, trial: t, licenseExpired: true };
+      }
+    }
+    const t = trialInfo();
+    return { mode: t.daysLeft > 0 ? 'trial' : 'expired', trial: t };
+  }
+
+  async function activate(key, phone) {
+    const r = await verifyKey(key, phone);
+    if (r.valid) {
+      const s = readStore();
+      s.key = 'PS1-' + cleanKey(key);
+      s.phone = normalizePhone(phone);
+      s.activatedAt = Date.now();
+      writeStore(s);
+    }
+    return r;
+  }
+
+  function removeLicense() {
+    const s = readStore();
+    delete s.key; delete s.phone; delete s.activatedAt;
+    writeStore(s);
+  }
+
+  window.PS_LICENSE = { status, activate, verifyKey, removeLicense, normalizePhone, cleanKey };
+})();
