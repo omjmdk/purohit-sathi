@@ -77,10 +77,10 @@
     fit(c, p.nameOd || '', maxW + 150, 42, 700, OD); c.fillText(p.nameOd || '', x, 228);
     c.fillRect(x, 252, 120, 4);
     c.font = '600 24px ' + FONT;
-    const line = p.cardLine || 'All pujas, havan & sanskars';
+    const line = p.cardLine || '';
     wrap(c, line, W - x - 70).slice(0, 2).forEach((l, i) => c.fillText(l, x, 298 + i * 32));
     c.font = '700 22px ' + OD;
-    const lineOd = p.cardLineOd || 'ସମସ୍ତ ପୂଜା, ହୋମ ଓ ସଂସ୍କାର';
+    const lineOd = p.cardLineOd || '';
     c.fillText(lineOd, x, 298 + Math.min(2, wrap(c, line, W - x - 70).length) * 32);
     // phone
     const ph = p.phone ? '+91 ' + p.phone.replace(/(\d{5})(\d{5})/, '$1 $2') : '+91 [Mobile]';

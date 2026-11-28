@@ -419,7 +419,7 @@
     const inks = [['#C8102E', 'Red · ଲାଲ'], ['#7A1F1F', 'Maroon · ମରୁନ'], ['#1F1A17', 'Black · କଳା']];
     return '<div class="page-head"><h1>' + L('Profile', 'ପ୍ରୋଫାଇଲ') + '</h1></div>' + licCard +
       '<form id="pform" class="card form" onsubmit="return false"><p class="small muted mt0">' + L('Shown on every list, QR card, visiting card and PDF you share.', 'ପ୍ରତ୍ୟେକ ତାଲିକା, କାର୍ଡ ଓ ପିଡିଏଫରେ ଦେଖାଯିବ।') + '</p>' +
-      '<div class="photo-row"><div class="avatar">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="Your photo">' : '<img class="ph-om" src="img/om.png" alt="">') + '</div>' +
+      '<div class="photo-row"><div class="avatar' + (p.photo ? '' : ' empty') + '">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="Your photo">' : '') + '</div>' +
       '<div class="photo-actions"><label class="btn ghost file-btn">' + icon('camera', 18) + (p.photo ? L('Change photo', 'ଫଟୋ ବଦଳାନ୍ତୁ') : L('Add your photo', 'ଫଟୋ ଦିଅନ୍ତୁ')) +
       '<input type="file" accept="image/*" data-ch="' + act(async (e) => {
         const file = e.target.files[0]; if (!file) return;
@@ -433,9 +433,9 @@
       '</div></div>' +
       field('Name (English)', '<input name="nameEn" autocomplete="name" value="' + esc(p.nameEn) + '">') +
       field('<span class="od">ନାମ (ଓଡ଼ିଆ)</span>', '<input name="nameOd" class="od" value="' + esc(p.nameOd) + '">') +
-      '<div class="two">' + field(L('Mobile', 'ମୋବାଇଲ'), '<input type="tel" inputmode="tel" name="phone" placeholder="98xxxxxxxx" value="' + esc(p.phone) + '">') + field(L('Area', 'ଅଞ୍ଚଳ'), '<input name="area" value="' + esc(p.area) + '">') + '</div>' +
-      field(L('Visiting card line (English)', 'କାର୍ଡ ଲେଖା (ଇଂରାଜୀ)'), '<input name="cardLine" placeholder="All pujas, havan &amp; sanskars" value="' + esc(p.cardLine || '') + '">') +
-      field(L('Visiting card line (Odia)', 'କାର୍ଡ ଲେଖା (ଓଡ଼ିଆ)'), '<input name="cardLineOd" class="od" placeholder="ସମସ୍ତ ପୂଜା, ହୋମ ଓ ସଂସ୍କାର" value="' + esc(p.cardLineOd || '') + '">') +
+      '<div class="two">' + field(L('Mobile', 'ମୋବାଇଲ'), '<input type="tel" inputmode="tel" name="phone" autocomplete="tel" value="' + esc(p.phone) + '">') + field(L('Area', 'ଅଞ୍ଚଳ'), '<input name="area" value="' + esc(p.area) + '">') + '</div>' +
+      field(L('Visiting card line (English)', 'କାର୍ଡ ଲେଖା (ଇଂରାଜୀ)'), '<input name="cardLine" value="' + esc(p.cardLine || '') + '">') +
+      field(L('Visiting card line (Odia)', 'କାର୍ଡ ଲେଖା (ଓଡ଼ିଆ)'), '<input name="cardLineOd" class="od" value="' + esc(p.cardLineOd || '') + '">') +
       field(L('Panji city', 'ପାଞ୍ଜି ସହର'), '<select name="city">' + Object.entries(P.CITIES).map(([k, c]) => '<option value="' + k + '"' + (p.city === k ? ' selected' : '') + '>' + esc(T(c[0], c[1])) + '</option>').join('') + '</select>') +
       '<div class="field"><span>' + L('List & PDF text colour', 'ତାଲିକା ରଙ୍ଗ') + '</span><div class="inks">' + inks.map(([hex, lbl]) => '<label class="ink"><input type="radio" name="ink" value="' + hex + '"' + (p.ink === hex ? ' checked' : '') + '><span style="background:' + hex + '"></span>' + esc(lbl) + '</label>').join('') + '</div></div>' +
       '<label class="check-row"><input type="checkbox" name="header"' + (p.header ? ' checked' : '') + '> <span class="od">॥ ଶ୍ରୀ ଜଗନ୍ନାଥ ॥</span> ' + L('line on top of lists', 'ଉପରେ ଲେଖନ୍ତୁ') + '</label>' +
