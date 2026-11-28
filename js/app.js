@@ -121,7 +121,7 @@
       '<div class="darshan" aria-label="Darshan">' +
       '<figure class="arch"><div class="arch-frame"><img src="img/ganesh.jpg" alt="Lord Ganesh" width="480" height="600"></div><figcaption>' + L('Shri Ganeshaya Namah', 'ଶ୍ରୀ ଗଣେଶାୟ ନମଃ', 'stack') + '</figcaption></figure>' +
       '<div class="diya" aria-hidden="true"><span></span></div>' +
-      '<figure class="arch"><div class="arch-frame"><img src="img/maa.jpg" alt="Maa" width="480" height="600"></div><figcaption>' + L('Jai Maa', 'ଜୟ ମା\'', 'stack') + '</figcaption></figure>' +
+      '<figure class="arch"><div class="arch-frame"><img src="img/maa.jpg" alt="Maa Dakhinakali" width="480" height="600"></div><figcaption>' + L('Jai Maa Dakhinakali', 'ଜୟ ମା\' ଦକ୍ଷିଣାକାଳୀ', 'stack') + '</figcaption></figure>' +
       '</div><div class="hero-hi">' + L('Namaskar', 'ନମସ୍କାର') + ', ' + esc(priestName()) + '</div>' +
       '<h1>' + L(pj.weekday[0], pj.weekday[1]) + ' · ' + L(pj.month[0], pj.month[1]) + '</h1>' +
       '<div class="hero-sub">' + esc(fmtDate(t)) + ' · ' + L(pj.city[0], pj.city[1]) + '</div>' +
@@ -431,8 +431,8 @@
       }) + '"></label>' +
       (p.photo ? '<button type="button" class="link" ' + btnAttr(() => { if (confirm(T('Remove photo?', 'ଫଟୋ ହଟାଇବେ?'))) { delete p.photo; delete p.photoSmall; S.save(); render(); } }) + '>' + L('Remove', 'ହଟାନ୍ତୁ') + '</button>' : '') +
       '</div></div>' +
-      field('Name (English)', '<input name="nameEn" placeholder="Pt. Ramesh Mishra" value="' + esc(p.nameEn) + '">') +
-      field('<span class="od">ନାମ (ଓଡ଼ିଆ)</span>', '<input name="nameOd" class="od" placeholder="ପଣ୍ଡିତ ରମେଶ ମିଶ୍ର" value="' + esc(p.nameOd) + '">') +
+      field('Name (English)', '<input name="nameEn" placeholder="Pt. Gatikrushna Mishra" value="' + esc(p.nameEn) + '">') +
+      field('<span class="od">ନାମ (ଓଡ଼ିଆ)</span>', '<input name="nameOd" class="od" placeholder="ପଣ୍ଡିତ ଗତିକୃଷ୍ଣ ମିଶ୍ର" value="' + esc(p.nameOd) + '">') +
       '<div class="two">' + field(L('Mobile', 'ମୋବାଇଲ'), '<input type="tel" inputmode="tel" name="phone" placeholder="98xxxxxxxx" value="' + esc(p.phone) + '">') + field(L('Area', 'ଅଞ୍ଚଳ'), '<input name="area" value="' + esc(p.area) + '">') + '</div>' +
       field(L('Visiting card line (English)', 'କାର୍ଡ ଲେଖା (ଇଂରାଜୀ)'), '<input name="cardLine" placeholder="All pujas, havan &amp; sanskars" value="' + esc(p.cardLine || '') + '">') +
       field(L('Visiting card line (Odia)', 'କାର୍ଡ ଲେଖା (ଓଡ଼ିଆ)'), '<input name="cardLineOd" class="od" placeholder="ସମସ୍ତ ପୂଜା, ହୋମ ଓ ସଂସ୍କାର" value="' + esc(p.cardLineOd || '') + '">') +
