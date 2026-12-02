@@ -642,7 +642,7 @@
     // Redraw only when something changed, so a half-filled form is never wiped.
     if (manual || upd.available !== before) render();
   }
-  const APP_FILES = ['index.html', 'client.html', 'manifest.webmanifest', 'sw.js', 'css/app.css',
+  const APP_FILES = ['index.html', 'client.html', 'list.html', 'js/view.js', 'manifest.webmanifest', 'sw.js', 'css/app.css',
     'js/config.js', 'js/license-public-key.js', 'js/common.js', 'js/lists.js', 'js/data.js', 'js/qr.js', 'js/cards.js',
     'js/panji.js', 'js/store.js', 'js/license.js', 'js/docs.js', 'js/lock.js', 'js/app.js', 'js/more.js', 'js/money.js'];
   async function applyUpdate() {

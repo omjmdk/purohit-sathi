@@ -3,7 +3,7 @@
 importScripts('js/config.js');
 const CACHE = 'purohit-sathi-' + ((self.PS_CONFIG && self.PS_CONFIG.version) || '0');
 const FILES = [
-  './', './index.html', './client.html', './manifest.webmanifest',
+  './', './index.html', './client.html', './list.html', './js/view.js', './manifest.webmanifest',
   './css/app.css', './fonts/NotoSansOriya-Bold.ttf',
   './js/config.js', './js/license-public-key.js', './js/common.js', './js/lists.js', './js/data.js', './js/qr.js', './js/cards.js',
   './js/panji.js', './js/store.js', './js/license.js', './js/docs.js', './js/lock.js', './js/app.js', './js/more.js', './js/money.js',

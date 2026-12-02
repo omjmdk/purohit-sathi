@@ -215,5 +215,29 @@
     w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 500);
     return true;
   }
-  window.PS_DOCS = { render, toPdf, toImage, shareFile, printPages, loadFont };
+  // The samagri list as A4 pages (used by the app's Share screen and by list.html for families).
+  // o = { tpl, items, lang, p: {nameEn, nameOd, phone, area, photo, ink, header, upi}, famName, famId, date, time, venue, appUrl, today }
+  function listDoc(o) {
+    const D = PS_DATA, t = D.TEMPLATES[o.tpl] || { en: '', od: '' }, p = o.p || {}, lang = o.lang || 'both';
+    const fd = PS.fmtDate;
+    const name = p.nameEn || p.nameOd || 'Purohit';
+    const nm = (x) => lang === 'en' ? x.en : x.od;
+    const info = [];
+    if (o.famName) info.push((lang === 'en' ? 'For: ' : 'ଯଜମାନ: ') + o.famName + (o.famId ? '  (' + o.famId + ')' : ''));
+    if (o.date) info.push((lang === 'en' ? 'Date: ' : 'ତାରିଖ: ') + fd(o.date) + (o.time ? ' · ' + PS.fmtTime12(o.time) : '') + (o.venue ? '   ' + o.venue : ''));
+    return {
+      kind: 'list', ink: p.ink || '#C8102E', header: !!p.header,
+      title: lang === 'en' ? t.en + ' — samagri list' : t.od + ' ସାମଗ୍ରୀ ତାଲିକା', titleOd: lang === 'both' ? t.en : '',
+      priest: { name: lang === 'or' ? (p.nameOd || p.nameEn) : p.nameEn, nameOd: lang === 'both' ? p.nameOd : '', phone: p.phone, area: p.area, photo: p.photo },
+      infoLines: info,
+      rows: o.items.map((x) => ({ name: nm(x), sub: lang === 'both' && x.en !== x.od ? x.en : '', qty: x.blank ? '' : lang === 'en' ? x.qEn : x.qOd })),
+      watermark: name + (o.famName ? ' · ' + o.famName : ''),
+      prepared: 'Prepared by ' + name + (o.famName ? ' for ' + o.famName : '') + ' · ' + fd(o.today),
+      footer: 'Made with Purohit Sathi · OMJMDKS · ' + (lang === 'en' ? 'Please keep items ready before the puja.' : 'ପୂଜା ପୂର୍ବରୁ ସାମଗ୍ରୀ ପ୍ରସ୍ତୁତ ରଖନ୍ତୁ।'),
+      installUrl: o.appUrl,
+      notes: [lang === 'en' ? 'Quantities are a guide from your purohit. Ask him if anything is unclear.' : 'ପରିମାଣ ପୁରୋହିତଙ୍କ ପରାମର୍ଶ। କିଛି ଅସ୍ପଷ୍ଟ ଥିଲେ ପଚାରନ୍ତୁ।'],
+      extraQr: p.upi ? { text: 'upi://pay?pa=' + encodeURIComponent(p.upi) + '&pn=' + encodeURIComponent(name) + '&cu=INR', label: 'UPI · ' + p.upi } : null
+    };
+  }
+  window.PS_DOCS = { render, toPdf, toImage, shareFile, printPages, loadFont, listDoc };
 })();

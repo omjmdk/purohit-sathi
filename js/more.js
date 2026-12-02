@@ -48,25 +48,19 @@
     return lines.join('\n');
   }
   function docFor(src, lang) {
-    const t = D.TEMPLATES[src.tpl], p = A.profile();
-    const today = fmtDate(A.todayIso());
-    const name = p.nameEn || p.nameOd || T('Purohit', 'ପୁରୋହିତ');
-    const info = [];
-    if (src.famName) info.push((lang === 'en' ? 'For: ' : 'ଯଜମାନ: ') + src.famName + (src.famId ? '  (' + src.famId + ')' : ''));
-    if (src.date) info.push((lang === 'en' ? 'Date: ' : 'ତାରିଖ: ') + fmtDate(src.date) + (src.time ? ' · ' + fmtTime12(src.time) : '') + (src.venue ? '   ' + src.venue : ''));
-    return {
-      kind: 'list', ink: p.ink || '#C8102E', header: !!p.header,
-      title: lang === 'en' ? t.en + ' — samagri list' : t.od + ' ସାମଗ୍ରୀ ତାଲିକା', titleOd: lang === 'both' ? t.en : '',
-      priest: { name: lang === 'or' ? (p.nameOd || p.nameEn) : p.nameEn, nameOd: lang === 'both' ? p.nameOd : '', phone: p.phone, area: p.area, photo: p.photo },
-      infoLines: info,
-      rows: src.items.map((x) => ({ name: itemName(x, lang), sub: itemSub(x, lang), qty: itemQty(x, lang) })),
-      watermark: name + (src.famName ? ' · ' + src.famName : ''),
-      prepared: 'Prepared by ' + name + (src.famName ? ' for ' + src.famName : '') + ' · ' + today,
-      footer: 'Made with Purohit Sathi · OMJMDKS · ' + (lang === 'en' ? 'Please keep items ready before the puja.' : 'ପୂଜା ପୂର୍ବରୁ ସାମଗ୍ରୀ ପ୍ରସ୍ତୁତ ରଖନ୍ତୁ।'),
-      installUrl: A.appBase(),
-      notes: [lang === 'en' ? 'Quantities are a guide from your purohit. Ask him if anything is unclear.' : 'ପରିମାଣ ପୁରୋହିତଙ୍କ ପରାମର୍ଶ। କିଛି ଅସ୍ପଷ୍ଟ ଥିଲେ ପଚାରନ୍ତୁ।'],
-      extraQr: p.upi ? { text: 'upi://pay?pa=' + encodeURIComponent(p.upi) + '&pn=' + encodeURIComponent(name) + '&cu=INR', label: 'UPI · ' + p.upi } : null
-    };
+    const p = A.profile();
+    return PS_DOCS.listDoc({ tpl: src.tpl, items: src.items, lang, p: { nameEn: p.nameEn, nameOd: p.nameOd, phone: p.phone, area: p.area, photo: p.photo, ink: p.ink, header: p.header, upi: p.upi },
+      famName: src.famName, famId: src.famId, date: src.date, time: src.time, venue: src.venue, appUrl: A.appBase(), today: A.todayIso() });
+  }
+  // One short link for the QR: the list is rebuilt on the family's phone from the app's own lists (no phone numbers inside).
+  function viewLink(src, lang) {
+    const p = A.profile(), b = src.b || {};
+    const q = {};
+    src.items.forEach((x) => { if ((x.edited || x.master) && !x.extra) q[x.key] = lang === 'en' ? x.qEn : x.qOd; });
+    const o = { t: src.tpl, l: lang, n: p.nameEn || undefined, o: p.nameOd || undefined, p: p.phone || undefined, a: p.area || undefined, k: p.ink && p.ink !== '#C8102E' ? p.ink : undefined, j: p.header ? 1 : undefined, u: p.upi || undefined,
+      f: src.famName || undefined, i: src.famId || undefined, d: src.date || undefined, tm: src.time || undefined, g: b.guests || undefined,
+      x: b.excluded && b.excluded.length ? b.excluded : undefined, e: b.extras && b.extras.length ? b.extras : undefined, q: Object.keys(q).length ? q : undefined, s: A.todayIso() };
+    return A.appBase() + 'list.html#' + PS.encodeShare(o);
   }
   // Split long list text into several QR codes (Odia letters take 3 bytes each).
   function qrChunks(text, maxBytes) {
@@ -96,6 +90,9 @@
     const upi = p.upi ? 'upi://pay?pa=' + encodeURIComponent(p.upi) + '&pn=' + encodeURIComponent(p.nameEn || 'Purohit') + '&cu=INR' : '';
     const wa = 'https://wa.me/' + (src.waTo || '') + '?text=' + encodeURIComponent(text + '\n\n' + T('Get the app: ', 'ଆପ୍: ') + A.appBase());
     const listen = act(() => speak(src, lang));
+    const vlink = viewLink(src, lang);
+    let mainQr = ''; try { mainQr = PS_QR.toSvg(vlink, { level: 'M', color: ink, label: 'QR code: scan to see the list' }); } catch (e) { mainQr = '<p class="small">' + L('List too long for one QR. Remove some extra items.', 'QR ପାଇଁ ତାଲିକା ବହୁତ ଲମ୍ବା।') + '</p>'; }
+    const saveQr = busy(async () => { const cv = document.createElement('canvas'); await PS_CARDS.qrCard(cv, p, vlink, T(t.en, t.od)); await PS_CARDS.shareOrDownload(cv, fileBase + '-QR.png', T(t.en + ' list — scan the QR', t.od + ' ତାଲିକା — QR ସ୍କାନ କରନ୍ତୁ')); });
     return head(src.back, 'Share list', 'ତାଲିକା ପଠାନ୍ତୁ', L(t.en, t.od) + (src.famName ? ' · ' + esc(src.famName) + (src.famId ? ' (' + esc(src.famId) + ')' : '') : '')) +
       '<div class="label pad">' + L('Language of the list', 'ତାଲିକାର ଭାଷା') + '</div><div class="chips">' +
       [['en', 'English'], ['or', 'ଓଡ଼ିଆ'], ['both', 'Both · ଦୁହେଁ']].map(([k, lbl]) => '<button class="chip ' + (lang === k ? 'on' : '') + '" ' + btnAttr(() => { A.ui.shareLang = k; render(); }) + '>' + lbl + '</button>').join('') + '</div>' +
@@ -107,10 +104,15 @@
       '<button ' + btnAttr(async () => { try { await navigator.clipboard.writeText(text); toast(T('List copied', 'ତାଲିକା କପି ହେଲା')); } catch (e) { prompt('Copy', text); } }) + '>' + icon('copy', 20) + '<span class="grow">' + L('Copy list as text', 'ଲେଖା କପି କରନ୍ତୁ') + '</span></button>' +
       '<button data-act="' + listen + '">' + icon('speaker', 20) + '<span class="grow">' + L('Listen (read aloud)', 'ଶୁଣନ୍ତୁ') + '</span></button>' +
       '</div>' +
-      '<section class="card qr-list" style="--ink:' + esc(ink) + '"><h2 class="mt0">' + L('QR code with the list inside', 'ତାଲିକା ଥିବା QR କୋଡ୍') + '</h2>' +
-      '<p class="small muted">' + (chunks.length > 1 ? L('This list needs ' + chunks.length + ' QR codes. The family scans each one with the phone camera — no internet needed.', 'ଏହି ତାଲିକା ପାଇଁ ' + odNum(chunks.length) + 'ଟି QR। କ୍ୟାମେରାରେ ସ୍କାନ କରନ୍ତୁ, ଇଣ୍ଟରନେଟ ଦରକାର ନାହିଁ।') : L('The family scans it with the phone camera — no internet needed.', 'କ୍ୟାମେରାରେ ସ୍କାନ କରନ୍ତୁ, ଇଣ୍ଟରନେଟ ଦରକାର ନାହିଁ।')) + '</p>' +
-      '<div class="qr-grid">' + qrs.map((svg, i) => '<figure>' + svg + '<figcaption>' + (chunks.length > 1 ? (i + 1) + ' / ' + chunks.length : '') + '</figcaption></figure>').join('') + '</div>' +
-      (lang === 'both' ? '<p class="small muted">' + L('QR codes use Odia (shorter). Choose English above for English QR.', 'QR ଓଡ଼ିଆରେ।') + '</p>' : '') + '</section>' +
+      '<section class="qr-card" style="--ink:' + esc(ink) + '"><div class="qr-top"><img class="qr-om" src="img/om.png" alt="Om" width="48" height="48"></div>' +
+      '<div class="qr-box">' + mainQr + '</div><div class="qr-name">' + esc(p.nameEn || '') + (p.nameOd ? ' · <span class="od">' + esc(p.nameOd) + '</span>' : '') + '</div>' +
+      '<div class="qr-hint">' + L('Scan to see the full list (PDF)', 'ସ୍କାନ କରି ପୂରା ତାଲିକା ଦେଖନ୍ତୁ (PDF)') + '</div>' +
+      '<button class="btn ghost small-btn" ' + btnAttr(saveQr) + '>' + icon('image', 16) + L('Save / send this QR', 'ଏହି QR ସେଭ୍ / ପଠାନ୍ତୁ') + '</button></section>' +
+      '<p class="small muted pad">' + L('The family scans it with the phone camera and the list opens like the PDF, with a Download PDF button. Needs internet on their phone.', 'ଯଜମାନ କ୍ୟାମେରାରେ ସ୍କାନ କଲେ PDF ପରି ତାଲିକା ଖୋଲିବ, PDF ଡାଉନଲୋଡ୍ ବଟନ ସହ। ଇଣ୍ଟରନେଟ ଦରକାର।') + '</p>' +
+      (A.ui.textQr ? '<section class="card qr-list" style="--ink:' + esc(ink) + '"><h2 class="mt0">' + L('QR with the list text (no internet)', 'ଲେଖା ଥିବା QR (ଇଣ୍ଟରନେଟ ବିନା)') + '</h2>' +
+        '<p class="small muted">' + (chunks.length > 1 ? L('This list needs ' + chunks.length + ' QR codes.', 'ଏହି ତାଲିକା ପାଇଁ ' + odNum(chunks.length) + 'ଟି QR।') : '') + '</p>' +
+        '<div class="qr-grid">' + qrs.map((svg, i) => '<figure>' + svg + '<figcaption>' + (chunks.length > 1 ? (i + 1) + ' / ' + chunks.length : '') + '</figcaption></figure>').join('') + '</div></section>'
+        : '<button class="link center-block" ' + btnAttr(() => { A.ui.textQr = true; render(); }) + '>' + L('No internet at the family\'s place? Show QR with the list text', 'ଇଣ୍ଟରନେଟ ନାହିଁ? ଲେଖା ଥିବା QR ଦେଖାନ୍ତୁ') + '</button>') +
       '<section class="card qr-list"><h2 class="mt0">' + L('Other QR codes', 'ଅନ୍ୟ QR') + '</h2><div class="qr-grid">' +
       '<figure>' + PS_QR.toSvg(vcard, { level: 'M', label: 'Save contact' }) + '<figcaption>' + L('Save purohit\'s contact', 'ପୁରୋହିତଙ୍କ ନମ୍ବର ସେଭ୍') + '</figcaption></figure>' +
       (upi ? '<figure>' + PS_QR.toSvg(upi, { level: 'M', label: 'UPI dakshina' }) + '<figcaption>' + L('Dakshina by UPI', 'UPI ରେ ଦକ୍ଷିଣା') + '<br>' + esc(p.upi) + '</figcaption></figure>' : '<p class="small muted">' + L('Add your UPI ID in Profile to show a dakshina QR.', 'ପ୍ରୋଫାଇଲରେ UPI ID ଦିଅନ୍ତୁ।') + '</p>') +
@@ -391,5 +393,5 @@
   };
 
   applyLook();
-  window.PS_MORE = { docFor, listText, doBackup, termsOk, acceptTerms };
+  window.PS_MORE = { docFor, listText, doBackup, termsOk, acceptTerms, viewLink, shareSource };
 })();
