@@ -129,7 +129,8 @@
       (PS_CONFIG.whatsNewEn || []).map((en, i) => '<li>' + L(en, (PS_CONFIG.whatsNewOd || [])[i] || en, 'stack') + '</li>').join('') + '</ul></section>' : '';
     const dte = PS_LICENSE.daysToExpiry(lic);
     const renew = dte != null && dte <= 7 ? '<a class="banner warm" href="#/activate">' + icon('key', 18) + '<span>' + L('Your license ends in ' + dte + ' days. Tap to renew.', 'ଆପଣଙ୍କ ଲାଇସେନ୍ସ ' + odNum(dte) + ' ଦିନରେ ଶେଷ ହେବ। ନବୀକରଣ କରନ୍ତୁ।') + '</span></a>' : '';
-    const hooks = window.PSX_HOOKS && PSX_HOOKS.homeTop ? PSX_HOOKS.homeTop() : '';
+    const hooks = (profile().phone && mobileProblem(profile().phone) && lic.mode !== 'licensed' ? '<a class="banner warm" href="#/profile">' + icon('phone', 18) + '<span>' + L('Please correct your mobile number in Profile. It goes on every list you share.', 'ପ୍ରୋଫାଇଲରେ ଆପଣଙ୍କ ମୋବାଇଲ ନମ୍ବର ଠିକ୍ କରନ୍ତୁ। ଏହା ପ୍ରତି ତାଲିକାରେ ଯାଏ।') + '</span></a>' : '') +
+      (window.PSX_HOOKS && PSX_HOOKS.homeTop ? PSX_HOOKS.homeTop() : '');
     return updBanner + news + renew + trialBanner + setup + hooks +
       '<section class="hero">' +
       '<div class="darshan" aria-label="Darshan">' +
@@ -481,12 +482,24 @@
       const f = $('#pform');
       const fd = new FormData(f);
       const lockedPhone = lic.mode === 'licensed' ? lic.phone : '';
-      Object.assign(p, { nameEn: fd.get('nameEn').trim(), nameOd: fd.get('nameOd').trim(), phone: lockedPhone || PS_LICENSE.normalizePhone(fd.get('phone')) || fd.get('phone').trim(), upi: (fd.get('upi') || '').trim(), area: fd.get('area').trim(), cardLine: fd.get('cardLine').trim(), cardLineOd: fd.get('cardLineOd').trim(), city: fd.get('city'), ink: fd.get('ink'), header: fd.get('header') === 'on' });
+      if (!lockedPhone && fd.get('phone').trim()) { const pr = mobileProblem(fd.get('phone')); if (pr) { toast(T(pr[0], pr[1])); return; } }
+      Object.assign(p, { nameEn: fd.get('nameEn').trim(), nameOd: fd.get('nameOd').trim(), phone: lockedPhone || cleanMobile(fd.get('phone')), upi: (fd.get('upi') || '').trim(), area: fd.get('area').trim(), cardLine: fd.get('cardLine').trim(), cardLineOd: fd.get('cardLineOd').trim(), city: fd.get('city'), ink: fd.get('ink'), header: fd.get('header') === 'on' });
       S.save(); toast(T('Saved', 'ସେଭ୍ ହେଲା')); render();
     });
     const licCard = lic.mode === 'licensed'
       ? '<div class="lic ok">' + icon('key', 18) + '<div><b>' + L('Licensed', 'ଲାଇସେନ୍ସ ସକ୍ରିୟ') + ' · ' + L(PS_LICENSE.planName(lic.license.plan)[0], PS_LICENSE.planName(lic.license.plan)[1]) + '</b><div class="small">#' + lic.license.serial + ' · ' + (lic.license.expires ? L('valid till', 'ପର୍ଯ୍ୟନ୍ତ') + ' ' + esc(lic.license.expires.toISOString().slice(0, 10)) : L('lifetime', 'ଆଜୀବନ')) + ' · ' + esc(lic.phone) + '</div></div></div>'
       : '<a class="lic ' + (lic.mode === 'expired' ? 'bad' : '') + '" href="#/activate">' + icon('key', 18) + '<div><b>' + (lic.mode === 'trial' ? L('Free trial', 'ମାଗଣା ପରୀକ୍ଷା') + ' · ' + lic.trial.daysLeft + ' ' + L('days left', 'ଦିନ ବାକି') : L('Trial ended', 'ପରୀକ୍ଷା ଶେଷ')) + '</b><div class="small">' + L('Tap to enter license key', 'ଲାଇସେନ୍ସ କି ଦିଅନ୍ତୁ') + '</div></div></a>';
+    afterRender.push(() => {
+      const el = $('#p-phone'); if (!el || el.readOnly) return;
+      const check = (typing) => {
+        const v = el.value.trim(), pr = v ? mobileProblem(v) : null, m = $('#p-phone-msg');
+        m.innerHTML = pr ? '<span class="bad-txt">' + L(pr[0], pr[1]) + '</span>' : v ? '<span class="ok-txt">✓</span>' : '';
+        el.setAttribute('aria-invalid', pr ? 'true' : 'false');
+        $('#psave').disabled = !!pr;
+        if (!typing && pr) m.innerHTML = '<span class="bad-txt">' + L('Please correct your mobile number', 'ଦୟାକରି ମୋବାଇଲ ନମ୍ବର ଠିକ୍ କରନ୍ତୁ') + ' — ' + L(pr[0], pr[1]) + '</span>';
+      };
+      el.addEventListener('input', () => check(true)); check(false);
+    });
     const inks = [['#C8102E', 'Red · ଲାଲ'], ['#7A1F1F', 'Maroon · ମରୁନ'], ['#1F1A17', 'Black · କଳା']];
     return '<div class="page-head"><h1>' + L('Profile', 'ପ୍ରୋଫାଇଲ') + '</h1></div>' + licCard +
       '<form id="pform" class="card form" onsubmit="return false"><p class="small muted mt0">' + L('Shown on every list, QR card, visiting card and PDF you share.', 'ପ୍ରତ୍ୟେକ ତାଲିକା, କାର୍ଡ ଓ ପିଡିଏଫରେ ଦେଖାଯିବ।') + '</p>' +
@@ -504,14 +517,14 @@
       '</div></div>' +
       field('Name (English)', '<input name="nameEn" autocomplete="name" value="' + esc(p.nameEn) + '">') +
       field('<span class="od">ନାମ (ଓଡ଼ିଆ)</span>', '<input name="nameOd" class="od" value="' + esc(p.nameOd) + '">') +
-      '<div class="two">' + field(L('Mobile', 'ମୋବାଇଲ') + (lic.mode === 'licensed' ? ' 🔒' : ''), '<input type="tel" inputmode="tel" name="phone" autocomplete="tel" value="' + esc(lic.mode === 'licensed' ? lic.phone : p.phone) + '"' + (lic.mode === 'licensed' ? ' readonly title="Locked to your license"' : '') + '>') + field(L('Area', 'ଅଞ୍ଚଳ'), '<input name="area" value="' + esc(p.area) + '">') + '</div>' +
+      '<div class="two">' + field(L('Mobile', 'ମୋବାଇଲ') + (lic.mode === 'licensed' ? ' 🔒' : ''), '<input type="tel" inputmode="tel" name="phone" id="p-phone" autocomplete="tel" placeholder="98xxxxxxxx" value="' + esc(lic.mode === 'licensed' ? lic.phone : p.phone) + '"' + (lic.mode === 'licensed' ? ' readonly title="Locked to your license"' : '') + '><span id="p-phone-msg" class="small" role="status"></span>') + field(L('Area', 'ଅଞ୍ଚଳ'), '<input name="area" value="' + esc(p.area) + '">') + '</div>' +
       field(L('Visiting card line (English)', 'କାର୍ଡ ଲେଖା (ଇଂରାଜୀ)'), '<input name="cardLine" value="' + esc(p.cardLine || '') + '">') +
       field(L('Visiting card line (Odia)', 'କାର୍ଡ ଲେଖା (ଓଡ଼ିଆ)'), '<input name="cardLineOd" class="od" value="' + esc(p.cardLineOd || '') + '">') +
       field(L('UPI ID for dakshina (optional)', 'ଦକ୍ଷିଣା ପାଇଁ UPI ID (ଇଚ୍ଛାଧୀନ)'), '<input name="upi" autocomplete="off" placeholder="name@bank" value="' + esc(p.upi || '') + '">') +
       field(L('Panji city', 'ପାଞ୍ଜି ସହର'), '<select name="city">' + Object.entries(P.CITIES).map(([k, c]) => '<option value="' + k + '"' + (p.city === k ? ' selected' : '') + '>' + esc(T(c[0], c[1])) + '</option>').join('') + '</select>') +
       '<div class="field"><span>' + L('List & PDF text colour', 'ତାଲିକା ରଙ୍ଗ') + '</span><div class="inks">' + inks.map(([hex, lbl]) => '<label class="ink"><input type="radio" name="ink" value="' + hex + '"' + (p.ink === hex ? ' checked' : '') + '><span style="background:' + hex + '"></span>' + esc(lbl) + '</label>').join('') + '</div></div>' +
       '<label class="check-row"><input type="checkbox" name="header"' + (p.header ? ' checked' : '') + '> <span class="od">॥ ଶ୍ରୀ ଜଗନ୍ନାଥ ॥</span> ' + L('line on top of lists', 'ଉପରେ ଲେଖନ୍ତୁ') + '</label>' +
-      '<button type="button" class="btn primary full" data-act="' + save + '">' + L('Save', 'ସେଭ୍ କରନ୍ତୁ') + '</button></form>' +
+      '<button type="button" id="psave" class="btn primary full" data-act="' + save + '">' + L('Save', 'ସେଭ୍ କରନ୍ତୁ') + '</button></form>' +
       '<div class="menu-list card">' + [
         ['#/card', 'card', 'Visiting card', 'ଭିଜିଟିଂ କାର୍ଡ'],
         ['#/families', 'user', 'Families (jajman)', 'ଯଜମାନ ତାଲିକା'],
@@ -587,7 +600,8 @@
     const run = act(async () => {
       const phone = $('#a-phone').value, key = $('#a-key').value;
       const msg = $('#a-msg');
-      if (!PS_LICENSE.normalizePhone(phone)) { msg.className = 'msg bad'; msg.innerHTML = L('Enter your 10-digit mobile number.', '୧୦ ଅଙ୍କର ମୋବାଇଲ ନମ୍ବର ଦିଅନ୍ତୁ।'); return; }
+      const phProb = mobileProblem(phone);
+      if (phProb) { msg.className = 'msg bad'; msg.innerHTML = L(phProb[0], phProb[1]); return; }
       msg.className = 'msg'; msg.textContent = '…';
       const r = await PS_LICENSE.activate(key, phone);
       if (r.valid) {
