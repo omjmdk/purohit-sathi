@@ -9,7 +9,7 @@ const FILES = [
   './js/panji.js', './js/store.js', './js/license.js', './js/docs.js', './js/lock.js', './js/app.js', './js/more.js', './js/money.js',
   './img/maa.jpg', './img/ganesh.jpg', './img/om.png', './img/swastik.png', './img/kalash.png',
   './img/maa-dakhinakali.jpg', './img/om-gold.png', './img/bg-puri.jpg', './img/bg-konark.jpg', './img/bg-lotus.jpg', './img/bg-havan.jpg',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'
+  './icons/purohit-192.png', './icons/purohit-512.png', './icons/purohit-maskable-512.png'
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

@@ -4,8 +4,9 @@ self.PS_CONFIG = {
   appNameOd: 'ପୁରୋହିତ ସାଥୀ',
   // When you publish an update on GitHub, raise this number AND the ?v= numbers in index.html (e.g. 1.3.0 -> 1.4.0)
   // and write what changed below. Phones see "Update available" and then "What's new".
-  version: '1.4.1',
+  version: '1.4.2',
   whatsNewEn: [
+    'New app icon also for phones that installed the app earlier (Chrome asks once to update the icon)',
     'Share: one QR code now opens the whole list in the PDF design on the family\'s phone, with a Download PDF button',
     'New app icon, splash screen with Maa Dakhinakali, and optional App lock (PIN, pattern or fingerprint)',
     'Pt. Gatikrushna Mishra\'s own lists: Ganesh, Lakshmi, Saraswati, Kartikeswar, Biswakarma, Homa, Barshika, Shuddhi, Pala, Marjana, Hanuman Chalisa, weddings, Abhisheka, Nirbandha, Griha Pratishtha, Shubha, Yajna, Shani Mela, Chandi Path',
@@ -15,6 +16,7 @@ self.PS_CONFIG = {
     'Dakshina & accounts, estimates, bills & receipts, Barshika reminders, backup to WhatsApp/Drive, feedback & referral'
   ],
   whatsNewOd: [
+    'ପୂର୍ବରୁ ଇନଷ୍ଟଲ୍ ଥିବା ଫୋନରେ ମଧ୍ୟ ନୂଆ ଆଇକନ (Chrome ଥରେ ପଚାରିବ)',
     'ପଠାନ୍ତୁ: ଗୋଟିଏ QR ସ୍କାନ କଲେ ଯଜମାନଙ୍କ ଫୋନରେ PDF ପରି ପୂରା ତାଲିକା ଖୋଲେ, PDF ଡାଉନଲୋଡ୍ ବଟନ ସହ',
     'ନୂଆ ଆପ୍ ଆଇକନ, ମା\' ଦକ୍ଷିଣାକାଳୀଙ୍କ ସ୍ପ୍ଲାସ୍ ସ୍କ୍ରିନ, ଏବଂ ଇଚ୍ଛାଧୀନ ଆପ୍ ଲକ୍ (PIN, ପ୍ୟାଟର୍ନ କିମ୍ବା ଆଙ୍ଗୁଠି)',
     'ପଣ୍ଡିତ ଗତିକୃଷ୍ଣ ମିଶ୍ରଙ୍କ ନିଜ ତାଲିକା: ଗଣେଶ, ଲକ୍ଷ୍ମୀ, ସରସ୍ୱତୀ, କାର୍ତ୍ତିକେଶ୍ୱର, ବିଶ୍ୱକର୍ମା, ହୋମ, ବର୍ଷିକିଆ, ଶୁଦ୍ଧି, ପାଲା, ମାର୍ଜଣା, ହନୁମାନ ଚାଳିଶା, ବାହାଘର, ଅଭିଷେକ, ନିର୍ବନ୍ଧ, ଗୃହ ପ୍ରତିଷ୍ଠା, ଶୁଭ, ଯଜ୍ଞ, ଶନି ମେଳା, ଚଣ୍ଡୀ ପାଠ',
