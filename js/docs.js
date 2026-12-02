@@ -1,0 +1,219 @@
+// Makes A4 pages (canvas) for lists, bills, receipts and reports, and turns them into a PDF file.
+// No outside libraries: pages are drawn on canvas and stored in the PDF as JPEG pictures.
+(function () {
+  const W = 1240, H = 1754, M = 70; // A4 at 150 dpi
+  let fontReady = null;
+  function loadFont() {
+    if (fontReady) return fontReady;
+    fontReady = (async () => {
+      try { const f = new FontFace('PSOdia', 'url(fonts/NotoSansOriya-Bold.ttf)'); await f.load(); document.fonts.add(f); } catch (e) {}
+    })();
+    return fontReady;
+  }
+  const imgCache = {};
+  function img(src) {
+    if (!src) return Promise.resolve(null);
+    if (!imgCache[src]) imgCache[src] = new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+    return imgCache[src];
+  }
+  const F = (px, w) => (w || 'bold') + ' ' + px + 'px PSOdia, "Noto Sans Oriya", system-ui, sans-serif';
+  function fit(ctx, text, max) {
+    text = String(text || '');
+    if (ctx.measureText(text).width <= max) return text;
+    while (text.length > 1 && ctx.measureText(text + '…').width > max) text = text.slice(0, -1);
+    return text + '…';
+  }
+  function wrap(ctx, text, max) {
+    const words = String(text || '').split(/\s+/); const lines = []; let line = '';
+    words.forEach((w) => { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > max && line) { lines.push(line); line = w; } else line = t; });
+    if (line) lines.push(line);
+    return lines;
+  }
+  function qrDraw(ctx, text, x, y, size, color) {
+    try {
+      const q = PS_QR.encode(text, 'M');
+      const n = q.size + 4, cell = size / n;
+      ctx.fillStyle = '#fff'; ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = color || '#000';
+      for (let r = 0; r < q.size; r++) for (let c = 0; c < q.size; c++) if (q.modules[r][c]) ctx.fillRect(Math.floor(x + (c + 2) * cell), Math.floor(y + (r + 2) * cell), Math.ceil(cell), Math.ceil(cell));
+    } catch (e) {}
+  }
+
+  // doc = { kind: 'list'|'table'|'text', title, titleOd, ink, priest:{name,nameOd,phone,photo,area}, header (Jagannath line),
+  //   infoLines:[...], rows:[{name, sub, qty}] (list) | table:{cols:[{t,w,align}], rows:[[...]], totals:[[label,value]]},
+  //   notes:[...], watermark, prepared, footer, installUrl, extraQr:{text,label} }
+  async function render(doc) {
+    await loadFont();
+    const [om, sw, ka, photo] = await Promise.all([img('img/om.png'), img('img/swastik.png'), img('img/kalash.png'), img(doc.priest && doc.priest.photo)]);
+    const ink = doc.ink || '#C8102E';
+    const pages = [];
+    let ctx, y;
+    const newPage = (first) => {
+      const c = document.createElement('canvas'); c.width = W; c.height = H; pages.push(c);
+      ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = ink; ctx.lineWidth = 4; ctx.strokeRect(36, 36, W - 72, H - 72); ctx.lineWidth = 1.5; ctx.strokeRect(46, 46, W - 92, H - 92);
+      // watermark
+      if (doc.watermark) {
+        ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-Math.PI / 6); ctx.globalAlpha = 0.06; ctx.fillStyle = ink; ctx.font = F(54); ctx.textAlign = 'center';
+        for (let i = -3; i <= 3; i++) ctx.fillText(doc.watermark, 0, i * 260);
+        ctx.restore();
+      }
+      y = 70;
+      if (first) {
+        if (sw) ctx.drawImage(sw, M, y, 70, 70);
+        if (ka) ctx.drawImage(ka, W - M - 70, y - 4, 70, 78);
+        if (om) ctx.drawImage(om, W / 2 - 45, y - 6, 90, 90);
+        y += 96;
+        ctx.textAlign = 'center'; ctx.fillStyle = ink;
+        if (doc.header) { ctx.font = F(30); ctx.fillText('॥ ଶ୍ରୀ ଜଗନ୍ନାଥ ॥', W / 2, y + 10); y += 46; }
+        ctx.font = F(50); ctx.fillText(fit(ctx, doc.title, W - 2 * M), W / 2, y + 30); y += 62;
+        if (doc.titleOd && doc.titleOd !== doc.title) { ctx.font = F(36); ctx.fillText(fit(ctx, doc.titleOd, W - 2 * M), W / 2, y + 20); y += 48; }
+        // priest block
+        const p = doc.priest || {};
+        ctx.textAlign = 'left';
+        const bx = M + 20, by = y + 10;
+        if (photo) { ctx.save(); ctx.beginPath(); ctx.arc(bx + 55, by + 55, 55, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(photo, bx, by, 110, 110); ctx.restore(); ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(bx + 55, by + 55, 56, 0, Math.PI * 2); ctx.stroke(); }
+        const tx = photo ? bx + 135 : bx;
+        ctx.fillStyle = ink; ctx.font = F(36); ctx.fillText(fit(ctx, [p.name, p.nameOd].filter(Boolean).join(' · '), W - tx - M), tx, by + 40);
+        ctx.font = F(30, '600'); ctx.fillText(fit(ctx, (p.phone ? '☎ +91 ' + p.phone : '') + (p.area ? '   ' + p.area : ''), W - tx - M), tx, by + 86);
+        y = by + 130;
+        (doc.infoLines || []).forEach((l) => { ctx.font = F(28, '600'); ctx.fillStyle = '#333'; ctx.fillText(fit(ctx, l, W - 2 * M - 40), bx, y + 24); y += 40; });
+        ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(M, y + 10); ctx.lineTo(W - M, y + 10); ctx.stroke();
+        y += 26;
+      } else {
+        ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = F(30);
+        ctx.fillText(fit(ctx, doc.title + (doc.priest && doc.priest.name ? ' · ' + doc.priest.name : ''), W - 2 * M - 40), M + 20, y + 30);
+        y += 56; ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke(); y += 16;
+      }
+    };
+    const FOOT = 170;
+    newPage(true);
+    if (doc.kind === 'list') {
+      const rows = doc.rows || [];
+      const two = !rows.some((r) => r.sub) || rows.length > 30;
+      const colW = two ? (W - 2 * M - 30) / 2 : W - 2 * M;
+      const rowH = rows.some((r) => r.sub) ? 64 : 46;
+      let col = 0, top = y, i = 0;
+      while (i < rows.length) {
+        if (y + rowH > H - FOOT) {
+          if (two && col === 0) { col = 1; y = top; continue; }
+          newPage(false); top = y; col = 0; continue;
+        }
+        const r = rows[i], x = M + col * (colW + 30);
+        if (i % 2 === 0) { ctx.fillStyle = 'rgba(200,16,46,0.04)'; ctx.fillRect(x, y, colW, rowH); }
+        ctx.fillStyle = ink; ctx.textAlign = 'left';
+        ctx.font = F(26); ctx.fillText(String(i + 1) + '.', x + 6, y + 32);
+        const qW = Math.min(200, colW * 0.36);
+        ctx.font = F(28); ctx.fillText(fit(ctx, r.name, colW - qW - 70), x + 62, y + 32);
+        if (r.sub) { ctx.font = F(22, '600'); ctx.fillStyle = '#555'; ctx.fillText(fit(ctx, r.sub, colW - qW - 70), x + 62, y + 56); ctx.fillStyle = ink; }
+        ctx.textAlign = 'right'; ctx.font = F(28); ctx.fillText(fit(ctx, r.qty || '', qW), x + colW - 8, y + 32);
+        // tick box
+        ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y + rowH); ctx.lineTo(x + colW, y + rowH); ctx.stroke();
+        y += rowH; i++;
+      }
+    } else if (doc.kind === 'table') {
+      const t = doc.table, tw = W - 2 * M;
+      const head = () => { ctx.fillStyle = ink; ctx.fillRect(M, y, tw, 50); ctx.fillStyle = '#fff'; ctx.font = F(26); let x = M; t.cols.forEach((c) => { ctx.textAlign = c.align || 'left'; ctx.fillText(c.t, c.align === 'right' ? x + c.w * tw - 10 : x + 10, y + 34); x += c.w * tw; }); y += 54; };
+      head();
+      t.rows.forEach((r, ri) => {
+        ctx.font = F(26, '600');
+        const lines = wrap(ctx, String(r[1] || ''), t.cols[1].w * tw - 20);
+        const rh = Math.max(46, lines.length * 34 + 12);
+        if (y + rh > H - FOOT - 140) { newPage(false); head(); }
+        if (ri % 2) { ctx.fillStyle = 'rgba(0,0,0,.035)'; ctx.fillRect(M, y, tw, rh); }
+        let x = M; ctx.fillStyle = '#222';
+        t.cols.forEach((c, ci) => {
+          ctx.textAlign = c.align || 'left';
+          const tx = c.align === 'right' ? x + c.w * tw - 10 : x + 10;
+          if (ci === 1) lines.forEach((ln, k) => ctx.fillText(ln, tx, y + 32 + k * 34));
+          else ctx.fillText(fit(ctx, String(r[ci] == null ? '' : r[ci]), c.w * tw - 20), tx, y + 32);
+          x += c.w * tw;
+        });
+        y += rh;
+        ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(M + tw, y); ctx.stroke();
+      });
+      y += 10;
+      (t.totals || []).forEach(([k, v], i) => {
+        const last = i === t.totals.length - 1;
+        ctx.font = F(last ? 34 : 28); ctx.fillStyle = last ? ink : '#222';
+        ctx.textAlign = 'right'; ctx.fillText(k, M + tw * 0.72, y + 36); ctx.fillText(v, M + tw - 10, y + 36); y += last ? 50 : 42;
+      });
+    }
+    // notes (on the last page)
+    (doc.notes || []).forEach((n) => {
+      ctx.font = F(24, '600'); const lines = wrap(ctx, n, W - 2 * M - 20);
+      if (y + lines.length * 32 + 20 > H - FOOT) newPage(false);
+      ctx.fillStyle = '#444'; ctx.textAlign = 'left'; lines.forEach((l) => { ctx.fillText(l, M + 10, y + 34); y += 32; }); y += 8;
+    });
+    if (doc.extraQr && doc.extraQr.text) {
+      if (y + 300 > H - FOOT) newPage(false);
+      qrDraw(ctx, doc.extraQr.text, W / 2 - 120, y + 20, 240, '#000'); ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.font = F(26); ctx.fillText(doc.extraQr.label || '', W / 2, y + 290); y += 300;
+    }
+    // footers
+    pages.forEach((c, i) => {
+      const x = c.getContext('2d');
+      x.fillStyle = ink; x.textAlign = 'left';
+      x.font = F(24, '600');
+      if (doc.prepared) x.fillText(fit(x, doc.prepared, W - 2 * M - 200), M + 10, H - 128);
+      x.font = F(22, '600'); x.fillStyle = '#666';
+      x.fillText(fit(x, doc.footer || 'Made with Purohit Sathi · OMJMDKS', W - 2 * M - 200), M + 10, H - 92);
+      x.fillText((i + 1) + ' / ' + pages.length, M + 10, H - 60);
+      if (doc.installUrl) { qrDraw(x, doc.installUrl, W - M - 130, H - 200, 120, '#333'); x.textAlign = 'center'; x.font = F(16, '600'); x.fillText('Get the app', W - M - 70, H - 62); }
+    });
+    return pages;
+  }
+
+  function jpegBytes(canvas) {
+    return new Promise((res) => canvas.toBlob(async (b) => res(new Uint8Array(await b.arrayBuffer())), 'image/jpeg', 0.88));
+  }
+  // Minimal PDF: one JPEG picture per A4 page.
+  async function toPdf(pages) {
+    const enc = new TextEncoder();
+    const parts = []; const offsets = []; let len = 0;
+    const push = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+    push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    const n = pages.length;
+    // objects: 1 catalog, 2 pages, then per page: page, content, image
+    const obj = (id, body) => { offsets[id] = len; push(id + ' 0 obj\n'); body(); push('\nendobj\n'); };
+    obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+    const kids = []; for (let i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+    obj(2, () => push('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>'));
+    for (let i = 0; i < n; i++) {
+      const pid = 3 + i * 3, cid = pid + 1, iid = pid + 2;
+      const jpg = await jpegBytes(pages[i]);
+      obj(pid, () => push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im' + i + ' ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R >>'));
+      const content = 'q 595 0 0 842 0 0 cm /Im' + i + ' Do Q';
+      obj(cid, () => push('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream'));
+      obj(iid, () => { push('<< /Type /XObject /Subtype /Image /Width ' + pages[i].width + ' /Height ' + pages[i].height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n'); push(jpg); push('\nendstream'); });
+    }
+    const xref = len; const count = 3 + n * 3;
+    let x = 'xref\n0 ' + count + '\n0000000000 65535 f \n';
+    for (let i = 1; i < count; i++) x += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    push(x + 'trailer\n<< /Size ' + count + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  // Stack pages into one tall PNG (for WhatsApp image sharing).
+  function toImage(pages) {
+    const scale = 0.7;
+    const c = document.createElement('canvas'); c.width = W * scale; c.height = H * scale * pages.length;
+    const x = c.getContext('2d'); pages.forEach((p, i) => x.drawImage(p, 0, i * H * scale, W * scale, H * scale));
+    return c;
+  }
+  async function shareFile(blob, name, text) {
+    const file = new File([blob], name, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: text || '' }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    return 'downloaded';
+  }
+  function printPages(pages) {
+    const w = window.open('', '_blank');
+    if (!w) return false;
+    w.document.write('<!DOCTYPE html><title>Print</title><style>@page{size:A4;margin:0}body{margin:0}img{width:100%;display:block;page-break-after:always}</style>' + pages.map((p) => '<img src="' + p.toDataURL('image/jpeg', 0.9) + '">').join(''));
+    w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 500);
+    return true;
+  }
+  window.PS_DOCS = { render, toPdf, toImage, shareFile, printPages, loadFont };
+})();

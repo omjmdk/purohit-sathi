@@ -36,7 +36,9 @@
   const U = {
     pkt: ['pkt', 'ପ୍ୟାକେଟ'], kg: ['kg', 'କି.ଗ୍ରା.'], g: ['g', 'ଗ୍ରାମ'], L: ['L', 'ଲିଟର'], ml: ['ml', 'ମି.ଲି.'],
     dozen: ['dozen', 'ଡଜନ'], mala: ['mala', 'ମାଳ'], bunch: ['bunch', 'ମୁଠା'], pc: ['', 'ଟି'],
-    leaves: ['leaves', 'ପତ୍ର'], set: ['set', 'ସେଟ']
+    leaves: ['leaves', 'ପତ୍ର'], set: ['set', 'ସେଟ'],
+    hala: ['pair', 'ହଳ'], jodi: ['pair', 'ଯୋଡ଼ା'], khanda: ['piece', 'ଖଣ୍ଡ'], m: ['m', 'ମିଟର'], murti: ['murti', 'ମୂର୍ତ୍ତି'],
+    box: ['box', 'ଡବା'], rs: ['₹', 'ଟଙ୍କା'], kandi: ['bunch', 'କାନ୍ଦି'], feni: ['hand', 'ଫେଣି'], bida: ['bundle', 'ବିଡ଼ା'], bag: ['bag', 'ବସ୍ତା']
   };
 
   const P = [['haladi', 1, 'pkt'], ['sindura', 1, 'pkt'], ['chandana', 1, 'pkt'], ['arua', 1, 'kg'], ['pana', 21, 'pc'],
@@ -70,7 +72,7 @@
       other: O
     },
     grihaprabesha: {
-      en: 'Griha Prabesha', od: 'ଗୃହ ପ୍ରବେଶ', guests: 25,
+      en: 'Griha Prabesha', od: 'ଗୃହ ପ୍ରବେଶ', guests: 25, hidden: true,
       puja: set(P, null, [['ganga_jala', 1, 'L'], ['gobara', 1, 'pkt'], ['nua_handi', 1, 'pc'], ['kshira', 1, 'L'], ['navagraha', 1, 'set']]),
       havan: H,
       bhogaEn: 'Kshiri prasad', bhogaOd: 'ଖିରି ପ୍ରସାଦ', bhoga: KSHIRI,
@@ -94,7 +96,7 @@
       other: set(O, { nua_luga: [3, 'set'], paita: [5, 'pc'] })
     },
     bahaghara: {
-      en: 'Bahaghara (wedding)', od: 'ବାହାଘର', guests: 0,
+      en: 'Bahaghara (wedding)', od: 'ବାହାଘର', guests: 0, hidden: true,
       puja: set(P, { haladi: [500, 'g'], sindura: [2, 'pkt'], kalasa: [2, 'pc'], mala: [4, 'pc'], arua: [2, 'kg'] },
         [['lia', 1, 'kg'], ['sila_pua', 1, 'pc'], ['ganga_jala', 1, 'L'], ['navagraha', 1, 'set']]),
       havan: set(H, { ghia: [1, 'kg'], amba_katha: [3, 'kg'] }),
@@ -124,7 +126,76 @@
     }
   };
 
+  // ---- The purohit's own lists (js/lists.js) become templates with one "Samagri" section ----
+  const UNIT_OD = { 'ଟି': 'pc', 'ଗ୍ରାମ': 'g', 'kg': 'kg', 'ଲିଟର': 'L', 'ହଳ': 'hala', 'ଯୋଡ଼ା': 'jodi', 'ଖଣ୍ଡ': 'khanda', 'ମିଟର': 'm',
+    'ପ୍ୟାକେଟ': 'pkt', 'ଡଜନ': 'dozen', 'ମୂର୍ତ୍ତି': 'murti', 'ଡବା': 'box', 'ସେଟ': 'set', 'ଟଙ୍କା': 'rs', 'କାନ୍ଦି': 'kandi', 'ଫେଣି': 'feni', 'ବିଡ଼ା': 'bida', 'ବସ୍ତା': 'bag' };
+  const translit = (function () {
+    const V = { 'ଅ': 'a', 'ଆ': 'a', 'ଇ': 'i', 'ଈ': 'i', 'ଉ': 'u', 'ଊ': 'u', 'ଋ': 'ru', 'ଏ': 'e', 'ଐ': 'ai', 'ଓ': 'o', 'ଔ': 'au' };
+    const M = { 'ା': 'a', 'ି': 'i', 'ୀ': 'i', 'ୁ': 'u', 'ୂ': 'u', 'ୃ': 'ru', 'େ': 'e', 'ୈ': 'ai', 'ୋ': 'o', 'ୌ': 'au' };
+    const C = { 'କ': 'k', 'ଖ': 'kh', 'ଗ': 'g', 'ଘ': 'gh', 'ଙ': 'ng', 'ଚ': 'ch', 'ଛ': 'chh', 'ଜ': 'j', 'ଝ': 'jh', 'ଞ': 'n', 'ଟ': 't', 'ଠ': 'th',
+      'ଡ': 'd', 'ଢ': 'dh', 'ଣ': 'n', 'ତ': 't', 'ଥ': 'th', 'ଦ': 'd', 'ଧ': 'dh', 'ନ': 'n', 'ପ': 'p', 'ଫ': 'ph', 'ବ': 'b', 'ଭ': 'bh', 'ମ': 'm',
+      'ଯ': 'j', 'ୟ': 'y', 'ର': 'r', 'ଲ': 'l', 'ଳ': 'l', 'ୱ': 'w', 'ଶ': 'sh', 'ଷ': 'sh', 'ସ': 's', 'ହ': 'h', 'ଡ଼': 'd', 'ଢ଼': 'dh' };
+    return function (w) {
+      w = w.normalize('NFC').replace(/ଡ଼/g, 'ଡ଼').replace(/ଢ଼/g, 'ଢ଼');
+      let out = '';
+      const ch = [...w];
+      for (let i = 0; i < ch.length; i++) {
+        const c = ch[i], n = ch[i + 1];
+        if (V[c]) { out += V[c]; continue; }
+        if (C[c] || (c + (n || '')) in C) {
+          let base = c; if (n === '଼') { base = c + n; i++; }
+          out += C[base] || '';
+          const nx = ch[i + 1];
+          if (nx === '୍') { i++; continue; }
+          if (M[nx]) { out += M[nx]; i++; continue; }
+          const after = ch[i + 1];
+          const endWord = !after || /[\s(),.]/.test(after);
+          out += endWord ? '' : 'a';
+          continue;
+        }
+        if (c === 'ଂ' || c === 'ଁ') { out += 'n'; continue; }
+        if (c === 'ଃ') { out += 'h'; continue; }
+        out += c;
+      }
+      return out.replace(/ngg/g, 'ng').replace(/ngk/g, 'nk').replace(/(^|[\s(])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    };
+  })();
+  // Word-by-word English for names not in the glossary (photo, cloth, saree, small, big…)
+  const WORDS = { 'ଫୋଟ': 'photo', 'ଛୋଟ': 'small', 'ବଡ଼': 'big', 'ଲୁଗା': 'cloth', 'ଶାଢ଼ୀ': 'saree', 'ଡାଳ': 'twig', 'ଫୁଲ': 'flower', 'ପତ୍ର': 'leaves',
+    'ମାଳ': 'garland', 'ମାଳୀ': 'mala', 'ଗାମୁଛା': 'gamuchha', 'ମଠା': 'silk cloth', 'ଘେର': 'frame', 'ଦୀପ': 'diya', 'ଅଖଣ୍ଡ': 'akhanda', 'ଗଛ': 'plant',
+    'ତେଲ': 'oil', 'ଗୁଣ୍ଡ': 'powder', 'କାଠ': 'wood', 'ପିତଳ': 'brass', 'ଥାଳି': 'plate', 'ନାଲି': 'red', 'ଧଳା': 'white', 'କଳା': 'black', 'ହଳଦିଆ': 'yellow',
+    'ସବୁଜ': 'green', 'ନୀଳ': 'blue', 'ଗୋଲାପି': 'pink', 'କମଳା': 'orange', 'ବାଇଗଣି': 'purple', 'ନୂଆ': 'new', 'ପତାକା': 'flag', 'ଦକ୍ଷିଣା': 'dakshina',
+    'ଚନ୍ଦନ': 'sandal', 'ମୃତ୍ତିକା': 'soil', 'ପାତ୍ରୀ': 'vessel', 'ସୂତା': 'thread', 'ଗୋଟା': 'whole', 'କଞ୍ଚା': 'raw', 'ପାଚିଲା': 'ripe', 'ଫଳ': 'fruit', 'ଲଡୁ': 'laddu', 'ବରଣ': 'barana', 'ପୂଜା': 'puja', 'କଟନ': 'cotton', 'ଗୋଡ଼': 'foot', 'ଧୁଆ': 'washing', 'ଡାଲା': 'tray', 'ଗିନା': 'bowl', 'କରିଆ': 'cloth piece', 'ଲୁହା': 'iron', 'କପଡ଼ା': 'cloth', 'ବହି': 'book', 'ଘଡ଼ି': 'pot', 'ମାଠିଆ': 'pitcher', 'ଚାଉଳ': 'rice', 'ଡାଲି': 'dal' };
+  function englishName(name) {
+    if (/^[\x00-\x7F]+$/.test(name)) return name;
+    const out = name.split(/(\s+|[(),])/).map((w) => (WORDS[w] || (/[\u0B00-\u0B7F]/.test(w) ? translit(w) : w))).join('');
+    return out.charAt(0).toUpperCase() + out.slice(1);
+  }
+  const ownMeta = {};
+  if (window.PS_LISTS) {
+    const G = window.PS_LISTS.GLOSS || {};
+    Object.entries(window.PS_LISTS.LISTS).forEach(([id, [en, od, text]]) => {
+      const rows = [];
+      text.split('\n').map((l) => l.trim()).filter(Boolean).forEach((line) => {
+        const i = line.lastIndexOf(':');
+        const name = (i >= 0 ? line.slice(0, i) : line).trim();
+        let q = (i >= 0 ? line.slice(i + 1) : '').trim();
+        const unsure = /\?$/.test(q) || /\?$/.test(name);
+        q = q.replace(/\?$/, '').trim();
+        const key = 'o:' + name.replace(/\?$/, '');
+        if (!I[key]) I[key] = [G[name.replace(/\?$/, '')] || englishName(name.replace(/\?$/, '')), name.replace(/\?$/, '')];
+        let n = null, unit = '';
+        if (q === '~') unit = 'asneeded';
+        else if (q) { const m = q.match(/^([0-9.]+)\s*(.*)$/); if (m) { n = Number(m[1]); unit = UNIT_OD[m[2].trim()] || m[2].trim() || 'pc'; } }
+        rows.push([key, n, unit, 0, unsure ? 1 : 0]);
+      });
+      T[id] = { en, od, guests: 0, own: 1, samagri: rows };
+      ownMeta[id] = 1;
+    });
+  }
+
   const SECTIONS = [
+    ['samagri', 'Samagri', 'ସାମଗ୍ରୀ', 'Samagri', 'ସାମଗ୍ରୀ'],
     ['puja', 'Puja samagri', 'ପୂଜା ସାମଗ୍ରୀ', 'Puja', 'ପୂଜା'],
     ['havan', 'Havan samagri', 'ହୋମ ସାମଗ୍ରୀ', 'Havan', 'ହୋମ'],
     ['bhoga', 'Bhoga / cooking', 'ଭୋଗ ରନ୍ଧା ସାମଗ୍ରୀ', 'Bhoga', 'ଭୋଗ'],
@@ -143,19 +214,36 @@
   }
 
   function qty(n, unit) {
+    if (unit === 'asneeded') return { en: 'as needed', od: 'ଆବଶ୍ୟକ ମତେ' };
+    if (n == null) return { en: '', od: '' };
     const u = U[unit] || [unit, unit];
     const en = (String(n) + (u[0] ? ' ' + u[0] : '')).trim();
     const od = odNum(n) + ' ' + u[1];
     return { en, od };
   }
+  // Free text typed by the purohit, e.g. "2 kg" / "୨ କି.ଗ୍ରା." -> shown in both languages
+  const toLatinDigits = (s) => String(s).replace(/[୦-୯]/g, (d) => OD_DIGITS.indexOf(d));
+  function textQty(t) {
+    t = String(t).trim();
+    const m = toLatinDigits(t).match(/^([0-9.]+)\s*(.*)$/);
+    if (m) {
+      const word = m[2].trim();
+      const code = UNIT_OD[word] || Object.keys(U).find((k) => U[k][0] === word || U[k][1] === word || k === word);
+      if (code) return qty(Number(m[1]), code);
+      return { en: (m[1] + ' ' + word).trim(), od: (odNum(m[1]) + ' ' + word).trim() };
+    }
+    return { en: t, od: t };
+  }
 
-  // Build the full list for a template: [{section, key, en, od, qEn, qOd}]
+  // Build the full list for a template: [{section, key, en, od, qEn, qOd, edited, blank, unsure}]
+  // opts: excluded, extras, qty (per booking edits {key: text}), defaults (purohit's own master defaults {key: text})
   function buildList(tplId, guests, opts) {
     const t = T[tplId];
     if (!t) return [];
     opts = opts || {};
     const g = guests == null ? t.guests : guests;
     const ex = new Set(opts.excluded || []);
+    const edits = opts.qty || {}, defs = opts.defaults || {};
     const out = [];
     SECTIONS.forEach(([sec]) => {
       (t[sec] || []).forEach((r, i) => {
@@ -164,15 +252,18 @@
         const item = I[r[0]] || [r[0], r[0]];
         let n = r[1], unit = r[2];
         if (r[3]) { [n, unit] = scaled(r[1] * Math.max(1, g), r[2]); }
-        const q = qty(n, unit);
-        out.push({ section: sec, key, en: item[0], od: item[1], qEn: q.en, qOd: q.od });
+        let q = qty(n, unit), edited = false, master = false;
+        if (defs[key] != null && defs[key] !== '') { q = textQty(defs[key]); master = true; }
+        if (edits[key] != null && edits[key] !== '') { q = textQty(edits[key]); edited = true; }
+        out.push({ section: sec, key, en: item[0], od: item[1], qEn: q.en, qOd: q.od, edited, master, blank: !q.en, unsure: !!r[4] });
       });
     });
     (opts.extras || []).forEach((x, i) => {
-      out.push({ section: x[3] || 'other', key: 'x' + i, en: x[0], od: x[1] || x[0], qEn: x[2] || '', qOd: odNum(x[2] || ''), extra: true });
+      const q = textQty(x[2] || '');
+      out.push({ section: x[3] || 'other', key: 'x' + i, en: x[0], od: x[1] || x[0], qEn: q.en, qOd: q.od, extra: true, blank: !q.en });
     });
     return out;
   }
 
-  window.PS_DATA = { ITEMS: I, UNITS: U, TEMPLATES: T, SECTIONS, odNum, buildList };
+  window.PS_DATA = { ITEMS: I, UNITS: U, TEMPLATES: T, SECTIONS, odNum, buildList, textQty, translit };
 })();

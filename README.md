@@ -10,7 +10,7 @@ A phone app for priests in Odisha, in English, Odia or both:
 - **Free trial** (30 days), then a **license key** tied to the priest's mobile number
 - Works offline after the first visit and can be installed on the home screen. No server is needed.
 
-The family's page (`client.html`) never needs a license.
+Families receive the list as a PDF, picture, QR codes (with the list inside) or WhatsApp text. `client.html` only shows a polite message for old links.
 
 ---
 
@@ -86,7 +86,12 @@ Everything is stored on the phone (browser storage). Use **Profile → Save back
 
 ```
 index.html          the app
-client.html         page the family sees after scanning the QR (list + PDF)
+client.html         polite message for old family links (family page removed in v1.4)
+js/lists.js         Pt. Gatikrushna Mishra's puja / event lists (edit with keygen/master.html)
+js/lock.js          splash screen + App lock
+js/docs.js          PDF / picture maker
+js/more.js          share, families, lock settings, backup, terms, install, help, settings
+js/money.js         accounts, estimates / bills / receipts, reminders
 js/config.js        your settings (trial days, seller, price, public URL)
 js/data.js          puja templates and items (English + Odia); edit quantities here
 js/license.js       trial + key checking

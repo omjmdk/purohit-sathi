@@ -4,11 +4,12 @@ importScripts('js/config.js');
 const CACHE = 'purohit-sathi-' + ((self.PS_CONFIG && self.PS_CONFIG.version) || '0');
 const FILES = [
   './', './index.html', './client.html', './manifest.webmanifest',
-  './css/app.css', './css/client.css', './fonts/NotoSansOriya-Bold.ttf',
-  './js/config.js', './js/license-public-key.js', './js/common.js', './js/data.js', './js/qr.js', './js/cards.js',
-  './js/panji.js', './js/store.js', './js/license.js', './js/app.js', './js/client.js',
+  './css/app.css', './fonts/NotoSansOriya-Bold.ttf',
+  './js/config.js', './js/license-public-key.js', './js/common.js', './js/lists.js', './js/data.js', './js/qr.js', './js/cards.js',
+  './js/panji.js', './js/store.js', './js/license.js', './js/docs.js', './js/lock.js', './js/app.js', './js/more.js', './js/money.js',
   './img/maa.jpg', './img/ganesh.jpg', './img/om.png', './img/swastik.png', './img/kalash.png',
-  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'
+  './img/maa-dakhinakali.jpg', './img/om-gold.png', './img/bg-puri.jpg', './img/bg-konark.jpg', './img/bg-lotus.jpg', './img/bg-havan.jpg',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

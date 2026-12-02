@@ -120,5 +120,34 @@
     writeStore(s);
   }
 
-  window.PS_LICENSE = { status, activate, verifyKey, removeLicense, normalizePhone, cleanKey };
+  // One-time unlock link for a forgotten app lock: payload [3, day(2), phoneTag(6)] + signature, valid for 3 days.
+  async function verifyUnlock(token, phone) {
+    if (!window.crypto || !crypto.subtle || !window.PS_PUBLIC_KEY) return false;
+    let bytes; try { bytes = b64uDecode(token); } catch (e) { return false; }
+    if (bytes.length !== 9 + SIG_LEN || bytes[0] !== 3) return false;
+    const payload = bytes.slice(0, 9), sig = bytes.slice(9);
+    try {
+      const pub = await crypto.subtle.importKey('jwk', window.PS_PUBLIC_KEY, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+      if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, sig, payload)) return false;
+    } catch (e) { return false; }
+    const day = new DataView(payload.buffer).getUint16(1);
+    if (Math.abs(todayDay() - day) > 3) return false;
+    const want = await phoneTag(phone);
+    return !!normalizePhone(phone) && want.every((b, i) => b === payload[3 + i]);
+  }
+
+  // Plans: 1 = Basic, 2 = Pro. The free trial has every Pro feature.
+  const PRO_ONLY = ['accounts', 'bills', 'reminders'];
+  function can(st, feature) {
+    if (!st || st.mode === 'trial') return true;
+    if (st.mode !== 'licensed') return false;
+    return st.license.plan >= 2 || !PRO_ONLY.includes(feature);
+  }
+  function planName(plan) { return plan >= 2 ? ['Pro', 'ପ୍ରୋ'] : ['Basic', 'ବେସିକ୍']; }
+  function daysToExpiry(st) {
+    if (!st || st.mode !== 'licensed' || !st.license.expires) return null;
+    return Math.ceil((st.license.expires.getTime() + DAY - Date.now()) / DAY);
+  }
+
+  window.PS_LICENSE = { status, activate, verifyKey, verifyUnlock, removeLicense, normalizePhone, cleanKey, can, planName, daysToExpiry, PRO_ONLY };
 })();
