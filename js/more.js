@@ -93,7 +93,7 @@
     const vlink = viewLink(src, lang);
     let mainQr = ''; try { mainQr = PS_QR.toSvg(vlink, { level: 'M', color: ink, label: 'QR code: scan to see the list' }); } catch (e) { mainQr = '<p class="small">' + L('List too long for one QR. Remove some extra items.', 'QR ପାଇଁ ତାଲିକା ବହୁତ ଲମ୍ବା।') + '</p>'; }
     const saveQr = busy(async () => { const cv = document.createElement('canvas'); await PS_CARDS.qrCard(cv, p, vlink, T(t.en, t.od)); await PS_CARDS.shareOrDownload(cv, fileBase + '-QR.png', T(t.en + ' list — scan the QR', t.od + ' ତାଲିକା — QR ସ୍କାନ କରନ୍ତୁ')); });
-    return head(src.back, 'Share list', 'ତାଲିକା ପଠାନ୍ତୁ', L(t.en, t.od) + (src.famName ? ' · ' + esc(src.famName) + (src.famId ? ' (' + esc(src.famId) + ')' : '') : '')) +
+    return head(src.back, 'Share list', 'ତାଲିକା ପଠାନ୍ତୁ', L(t.en, t.od) + (src.famName ? ' · ' + esc(src.famName) + (src.famId ? ' (' + esc(src.famId) + ')' : '') : '')).replace(/<\/div><\/div>$/, '</div>' + A.speakBtn(src.items, src.tpl, lang) + '</div>') +
       '<div class="label pad">' + L('Language of the list', 'ତାଲିକାର ଭାଷା') + '</div><div class="chips">' +
       [['en', 'English'], ['or', 'ଓଡ଼ିଆ'], ['both', 'Both · ଦୁହେଁ']].map(([k, lbl]) => '<button class="chip ' + (lang === k ? 'on' : '') + '" ' + btnAttr(() => { A.ui.shareLang = k; render(); }) + '>' + lbl + '</button>').join('') + '</div>' +
       '<p class="small muted pad">' + icon('key', 12) + ' ' + L('The family\'s phone number is never included. Only the name and family ID are shown.', 'ଯଜମାନଙ୍କ ଫୋନ ନମ୍ବର କେବେ ଯାଏ ନାହିଁ। କେବଳ ନାମ ଓ ID।') + '</p>' +
@@ -102,7 +102,6 @@
       '<button ' + btnAttr(image) + '>' + icon('image', 20) + '<span class="grow">' + L('Send as picture', 'ଛବି ଭାବେ ପଠାନ୍ତୁ') + '</span><span class="small muted">PNG</span></button>' +
       '<button ' + btnAttr(print) + '>' + icon('print', 20) + '<span class="grow">' + L('Print', 'ପ୍ରିଣ୍ଟ') + '</span></button>' +
       '<button ' + btnAttr(async () => { try { await navigator.clipboard.writeText(text); toast(T('List copied', 'ତାଲିକା କପି ହେଲା')); } catch (e) { prompt('Copy', text); } }) + '>' + icon('copy', 20) + '<span class="grow">' + L('Copy list as text', 'ଲେଖା କପି କରନ୍ତୁ') + '</span></button>' +
-      '<button data-act="' + listen + '">' + icon('speaker', 20) + '<span class="grow">' + L('Listen (read aloud)', 'ଶୁଣନ୍ତୁ') + '</span></button>' +
       '</div>' +
       '<section class="qr-card" style="--ink:' + esc(ink) + '"><div class="qr-top"><img class="qr-om" src="img/om.png" alt="Om" width="48" height="48"></div>' +
       '<div class="qr-box">' + mainQr + '</div><div class="qr-name">' + esc(p.nameEn || '') + (p.nameOd ? ' · <span class="od">' + esc(p.nameOd) + '</span>' : '') + '</div>' +
@@ -120,28 +119,12 @@
       '<div class="sticky-actions"><a class="btn whatsapp full" target="_blank" rel="noopener" href="' + esc(wa) + '">' + icon('chat', 20) + L('Send list on WhatsApp', 'ହ୍ୱାଟସଆପରେ ତାଲିକା ପଠାନ୍ତୁ') + '</a></div>';
   };
 
-  // ---- Listen (phone's text-to-speech) ----
-  let speaking = false;
+  // ---- Listen: shared 🔊 icon (js/speak.js) ----
   function speak(src, lang) {
-    const ss = window.speechSynthesis;
-    if (!ss) { alert(T('This phone cannot read aloud.', 'ଏହି ଫୋନ ପଢ଼ି ଶୁଣାଇ ପାରିବ ନାହିଁ।')); return; }
-    if (speaking) { ss.cancel(); speaking = false; toast(T('Stopped', 'ବନ୍ଦ')); return; }
-    const voices = ss.getVoices();
-    const odVoice = voices.find((v) => /^or/i.test(v.lang));
-    const useOd = lang !== 'en' && odVoice;
-    if (lang !== 'en' && !odVoice) toast(T('No Odia voice on this phone — reading in English.', 'ଓଡ଼ିଆ ସ୍ୱର ନାହିଁ — ଇଂରାଜୀରେ ପଢ଼ୁଛି।'));
-    const enVoice = voices.find((v) => /en-IN/i.test(v.lang)) || voices.find((v) => /^en/i.test(v.lang));
+    if (!window.PS_SPEAK || !PS_SPEAK.supported) { alert(T('This phone cannot read aloud.', 'ଏହି ଫୋନ ପଢ଼ି ଶୁଣାଇ ପାରିବ ନାହିଁ।')); return; }
     const t = D.TEMPLATES[src.tpl];
-    const say = [useOd ? t.od + ' ସାମଗ୍ରୀ ତାଲିକା' : t.en + ' samagri list'];
-    src.items.forEach((x, i) => say.push((i + 1) + '. ' + (useOd ? x.od + (x.blank ? '' : ', ' + x.qOd) : x.en + (x.blank ? '' : ', ' + x.qEn))));
-    ss.cancel(); speaking = true;
-    say.forEach((s, i) => {
-      const u = new SpeechSynthesisUtterance(s);
-      u.voice = useOd ? odVoice : enVoice || null; u.lang = useOd ? odVoice.lang : 'en-IN'; u.rate = 0.9;
-      if (i === say.length - 1) u.onend = () => { speaking = false; };
-      ss.speak(u);
-    });
-    toast(T('Reading… tap Listen again to stop', 'ପଢ଼ୁଛି… ବନ୍ଦ ପାଇଁ ପୁଣି ଛୁଅଁନ୍ତୁ'));
+    const r = PS_SPEAK.toggle(src.items, { en: t.en, od: t.od }, lang);
+    if (r === 'english') toast(T('No Odia voice on this phone — reading in English.', 'ଓଡ଼ିଆ ସ୍ୱର ନାହିଁ — ଇଂରାଜୀରେ ପଢ଼ୁଛି।'));
   }
 
   // ================= FAMILIES =================

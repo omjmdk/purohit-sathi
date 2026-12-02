@@ -15,6 +15,10 @@ body{margin:0;background:#EFE6DC;font:15px/1.4 system-ui,'Noto Sans Oriya',sans-
 .bar button{font:700 14px system-ui,'Noto Sans Oriya',sans-serif;min-height:42px;padding:0 14px;border-radius:21px;border:1.5px solid #fff;background:transparent;color:#fff;cursor:pointer}
 .bar button.main{background:#fff;color:#7A1F1F}
 .bar button.on{background:#F4C85A;color:#3A0D0D;border-color:#F4C85A}
+.bar button.spk{background:#F4C85A;color:#3A0D0D;border-color:#F4C85A}
+.bar button.spk.live{background:#1D7A46;border-color:#1D7A46;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(29,122,70,.35)}}
+.note{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1F1A17;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;max-width:90%;text-align:center;z-index:3}
 #pages{max-width:820px;margin:12px auto;padding:0 8px 40px;display:flex;flex-direction:column;gap:12px}
 #pages img{width:100%;display:block;box-shadow:0 2px 12px rgba(0,0,0,.18);background:#fff}
 .msg{max-width:520px;margin:40px auto;text-align:center;padding:0 16px}
@@ -25,12 +29,13 @@ body{margin:0;background:#EFE6DC;font:15px/1.4 system-ui,'Noto Sans Oriya',sans-
 <body>
 <div class="bar" id="bar"><b>Loading… ଲୋଡ୍ ହେଉଛି…</b></div>
 <div id="pages"></div>
-<script src="js/config.js?v=1.4.2"></script>
-<script src="js/common.js?v=1.4.2"></script>
-<script src="js/lists.js?v=1.4.2"></script>
-<script src="js/data.js?v=1.4.2"></script>
-<script src="js/qr.js?v=1.4.2"></script>
-<script src="js/docs.js?v=1.4.2"></script>
-<script src="js/view.js?v=1.4.2"></script>
+<script src="js/config.js?v=1.4.3"></script>
+<script src="js/common.js?v=1.4.3"></script>
+<script src="js/lists.js?v=1.4.3"></script>
+<script src="js/data.js?v=1.4.3"></script>
+<script src="js/qr.js?v=1.4.3"></script>
+<script src="js/docs.js?v=1.4.3"></script>
+<script src="js/speak.js?v=1.4.3"></script>
+<script src="js/view.js?v=1.4.3"></script>
 </body>
 </html>

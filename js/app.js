@@ -293,7 +293,7 @@
     const phoneDigits = (b.hostPhone || '').replace(/\D/g, '');
     const waTo = phoneDigits.length === 10 ? '91' + phoneDigits : phoneDigits;
     const setStatus = (s) => btnAttr(() => { b.status = s; S.upsertBooking(b); render(); });
-    return '<div class="page-head"><a class="icon-btn" aria-label="Back" href="#/bookings">' + icon('back', 22) + '</a><div class="grow"><div class="small muted">' + esc(fmtDate(b.date)) + (b.time ? ' · ' + esc(fmtTime12(b.time)) : '') + '</div><h1>' + tplName(b.tpl) + '</h1></div><a class="link" href="#/booking/' + encodeURIComponent(b.id) + '/edit">' + L('Edit', 'ବଦଳାନ୍ତୁ') + '</a></div>' +
+    return '<div class="page-head"><a class="icon-btn" aria-label="Back" href="#/bookings">' + icon('back', 22) + '</a><div class="grow"><div class="small muted">' + esc(fmtDate(b.date)) + (b.time ? ' · ' + esc(fmtTime12(b.time)) : '') + '</div><h1>' + tplName(b.tpl) + '</h1></div>' + speakBtn(listFor(b), b.tpl) + '<a class="link" href="#/booking/' + encodeURIComponent(b.id) + '/edit">' + L('Edit', 'ବଦଳାନ୍ତୁ') + '</a></div>' +
       '<section class="card"><div class="row-between"><div><div class="title">' + esc(b.host) + (familyOf(b) ? ' <a class="badge" href="#/family/' + esc(b.familyId) + '">' + esc(b.familyId) + '</a>' : '') + '</div><div class="small muted">' + esc(b.venue || '') + '</div></div><div class="big">' + (b.fee ? '₹ ' + esc(Number(b.fee).toLocaleString('en-IN')) : '') + '</div></div>' +
       '<div class="grid3 gap-top">' +
       (phoneDigits ? '<a class="btn ghost" href="tel:' + esc(phoneDigits) + '">' + icon('phone', 16) + L('Call', 'କଲ୍') + '</a>' : '<span class="btn ghost disabled">' + icon('phone', 16) + L('Call', 'କଲ୍') + '</span>') +
@@ -409,7 +409,7 @@
     if (!t) return '<div class="empty">Not found</div>';
     const st = tplState[id] = tplState[id] || { tpl: id, checks: {}, excluded: [], extras: [] };
     const g = ui.guests[id] || t.guests || 10;
-    return '<div class="page-head"><a class="icon-btn" aria-label="Back" href="#/lists">' + icon('back', 22) + '</a><h1 class="grow">' + L(t.en, t.od) + '</h1></div>' +
+    return '<div class="page-head"><a class="icon-btn" aria-label="Back" href="#/lists">' + icon('back', 22) + '</a><h1 class="grow">' + L(t.en, t.od) + '</h1>' + speakBtn(D.buildList(id, g, Object.assign({}, st, { defaults: myDefaults(id) })), id) + '</div>' +
       '<p class="small muted pad">' + L('Tap a quantity (✎) to set your own default. Bookings can change it again for one family.', 'ପରିମାଣ (✎) ଛୁଇଁ ନିଜ ପରିମାଣ ରଖନ୍ତୁ।') + '</p>' +
       checklist(st, 't:' + id, g, (key) => { st.checks[key] = !st.checks[key]; }, false) +
       '<div class="sticky-actions"><a class="btn ghost" href="#/booking/new">' + icon('plus', 18) + L('Make booking', 'ବୁକିଂ') + '</a><a class="btn primary" href="#/share/t/' + id + '/' + g + '">' + icon('qr', 18) + L('Share · QR / PDF', 'ପଠାନ୍ତୁ') + '</a></div>';
@@ -642,7 +642,7 @@
     // Redraw only when something changed, so a half-filled form is never wiped.
     if (manual || upd.available !== before) render();
   }
-  const APP_FILES = ['index.html', 'client.html', 'list.html', 'js/view.js', 'manifest.webmanifest', 'sw.js', 'css/app.css',
+  const APP_FILES = ['index.html', 'client.html', 'list.html', 'js/view.js', 'js/speak.js', 'manifest.webmanifest', 'sw.js', 'css/app.css',
     'js/config.js', 'js/license-public-key.js', 'js/common.js', 'js/lists.js', 'js/data.js', 'js/qr.js', 'js/cards.js',
     'js/panji.js', 'js/store.js', 'js/license.js', 'js/docs.js', 'js/lock.js', 'js/app.js', 'js/more.js', 'js/money.js'];
   async function applyUpdate() {
@@ -691,9 +691,21 @@
   });
   window.addEventListener('hashchange', render);
 
+  // 🔊 icon: tap to hear the list, tap again to stop (stops by itself when the list is closed)
+  function speakBtn(items, tpl, lang) {
+    if (!window.PS_SPEAK || !PS_SPEAK.supported) return '';
+    const t = D.TEMPLATES[tpl] || { en: '', od: '' };
+    const on = PS_SPEAK.isOn();
+    return '<button class="icon-btn spk-btn' + (on ? ' live' : '') + '" aria-pressed="' + on + '" aria-label="' + esc(T('Listen to the list', 'ତାଲିକା ଶୁଣନ୍ତୁ')) + '" title="' + esc(T('Listen', 'ଶୁଣନ୍ତୁ')) + '" ' + btnAttr(() => {
+      const r = PS_SPEAK.toggle(items, { en: t.en, od: t.od }, lang || (PS.getLang() === 'en' ? 'en' : 'or'));
+      if (r === 'english') toast(T('No Odia voice on this phone — reading in English.', 'ଓଡ଼ିଆ ସ୍ୱର ନାହିଁ — ଇଂରାଜୀରେ ପଢ଼ୁଛି।'));
+    }) + '>' + icon('speaker', 22) + '</button>';
+  }
+  if (window.PS_SPEAK) PS_SPEAK.onChange((on) => document.querySelectorAll('.spk-btn').forEach((b) => { b.classList.toggle('live', on); b.setAttribute('aria-pressed', on); }));
+
   // Shared helpers for the other screens (js/more.js)
   window.PSA = { $, icon, act, btnAttr, field, toast, render: () => render(), go, todayIso, profile, priestName, tplName, tplIds, listFor, myDefaults,
-    families, familyByPhone, saveFamily, cleanMobile, mobileProblem, familyOf, appBase, afterRender, ui, getLic: () => lic, verNum, bookingRow };
+    families, familyByPhone, saveFamily, speakBtn, cleanMobile, mobileProblem, familyOf, appBase, afterRender, ui, getLic: () => lic, verNum, bookingRow };
 
   async function start() {
     S.load();

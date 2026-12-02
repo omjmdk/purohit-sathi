@@ -37,6 +37,7 @@
   function toolbar() {
     const title = lang === 'en' ? t.en + ' — samagri list' : t.od + ' ସାମଗ୍ରୀ ତାଲିକା';
     bar.innerHTML = '<b>' + PS.esc(title) + (o.n ? ' · ' + PS.esc(o.n) : '') + '</b>' +
+      (window.PS_SPEAK && PS_SPEAK.supported ? '<button id="spk" class="spk' + (PS_SPEAK.isOn() ? ' live' : '') + '" aria-pressed="' + PS_SPEAK.isOn() + '" aria-label="Listen to the list / ତାଲିକା ଶୁଣନ୍ତୁ">' + spkLabel(PS_SPEAK.isOn()) + '</button>' : '') +
       '<button class="main" id="dl">⬇ PDF</button><button id="sh">Share · ପଠାନ୍ତୁ</button><button id="pr">Print</button>' +
       [['en', 'English'], ['or', 'ଓଡ଼ିଆ'], ['both', 'Both']].map(([k, l]) => '<button data-l="' + k + '" class="' + (lang === k ? 'on' : '') + '">' + l + '</button>').join('') +
       (o.p ? '<button id="call">📞 ' + PS.esc(o.p) + '</button>' : '');
@@ -44,7 +45,15 @@
     document.getElementById('sh').onclick = async () => { const blob = await PS_DOCS.toPdf(pages); await PS_DOCS.shareFile(blob, fileName(), title); };
     document.getElementById('pr').onclick = () => window.print();
     if (o.p) document.getElementById('call').onclick = () => { location.href = 'tel:' + o.p; };
-    bar.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => { lang = b.dataset.l; draw(); }; });
+    bar.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => { if (window.PS_SPEAK) PS_SPEAK.stop(); lang = b.dataset.l; draw(); }; });
+    const spk = document.getElementById('spk');
+    if (spk) spk.onclick = () => {
+      const r = PS_SPEAK.toggle(items(), { en: t.en, od: t.od }, lang);
+      if (r === 'english') note('No Odia voice on this phone — reading in English. · ଓଡ଼ିଆ ସ୍ୱର ନାହିଁ — ଇଂରାଜୀରେ ପଢ଼ୁଛି।');
+    };
   }
+  function spkLabel(on) { return on ? '⏹ Stop · ବନ୍ଦ' : '🔊 Listen · ଶୁଣନ୍ତୁ'; }
+  function note(msg) { const n = document.createElement('div'); n.className = 'note'; n.textContent = msg; document.body.appendChild(n); setTimeout(() => n.remove(), 4000); }
+  if (window.PS_SPEAK) PS_SPEAK.onChange((on) => { const b = document.getElementById('spk'); if (b) { b.classList.toggle('live', on); b.textContent = spkLabel(on); b.setAttribute('aria-pressed', on); } });
   draw();
 })();
