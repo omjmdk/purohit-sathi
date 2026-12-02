@@ -228,3 +228,13 @@ h2 { font-size: 17px; margin: 0; }
 .banner.update { background: #E3F3E8; color: #134A28; }
 .whats-new ul { margin: 4px 0 0; padding-left: 18px; }
 .whats-new li { margin: 6px 0; font-size: 14px; }
+
+.about-hero { background: linear-gradient(160deg, var(--maroon), #4A0510); color: #FFE2A8; border-radius: 16px; padding: 18px 14px; margin: 12px 0; text-align: center; }
+.about-hero img { display: block; margin: 0 auto 8px; width: 64px; height: 64px; padding: 6px; box-sizing: border-box; background: #FFF6E2; border-radius: 50%; box-shadow: 0 0 0 3px #F2C94C, 0 0 18px rgba(245,166,35,.55); }
+.about-app { font-size: 17px; font-weight: 700; color: #fff; }
+.about-co { font-size: 22px; font-weight: 800; letter-spacing: .12em; color: #F2C94C; margin-top: 6px; }
+.about-person { padding: 4px 0; }
+.about-name { font-size: 18px; font-weight: 700; color: var(--maroon); margin: 2px 0 2px; }
+.about-person p { margin: 2px 0 6px; }
+.about-seva { border-color: #F2D9A8; background: #FFF8EC; }
+.mb0 { margin-bottom: 0; }

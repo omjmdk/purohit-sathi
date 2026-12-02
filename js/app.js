@@ -55,7 +55,7 @@
     return h.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   }
   const go = (path) => { location.hash = '#/' + path; };
-  const LOCKED_OK = ['activate', 'profile'];
+  const LOCKED_OK = ['activate', 'profile', 'about'];
   const afterRender = [];
 
   async function render() {
@@ -65,7 +65,7 @@
     actions = {};
     PS.setLang(S.get().lang);
     document.documentElement.lang = S.get().lang === 'en' ? 'en' : 'or';
-    const screens = { home, bookings, booking, bookingForm: bookingForm, lists, list, share, panji, profile: profileScreen, activate, card: cardScreen };
+    const screens = { home, bookings, booking, bookingForm: bookingForm, lists, list, share, panji, profile: profileScreen, activate, card: cardScreen, about: aboutScreen };
     const fn = r === 'booking' && parts[1] === 'new' ? () => bookingForm(null)
       : r === 'booking' && parts[2] === 'edit' ? () => bookingForm(parts[1])
       : screens[r] ? () => screens[r](parts) : () => home();
@@ -86,7 +86,7 @@
       '<div class="top-right">' + badge + '<div class="lang-switch" role="group" aria-label="Language">' +
       [['en', 'EN'], ['or', 'ଓଡ଼ିଆ'], ['both', 'EN+ଓ']].map(([k, lbl]) => '<button class="' + (lang === k ? 'on' : '') + '" ' + btnAttr(() => { S.get().lang = k; S.save(); render(); }) + '>' + lbl + '</button>').join('') + '</div></div>';
     const tabs = [['home', 'home', 'Home', 'ଘର'], ['bookings', 'cal', 'Bookings', 'ବୁକିଂ'], ['lists', 'list', 'Lists', 'ତାଲିକା'], ['panji', 'moon', 'Panji', 'ପାଞ୍ଜି'], ['profile', 'user', 'Profile', 'ମୁଁ']];
-    const cur = r === 'booking' ? 'bookings' : r === 'list' || r === 'share' ? 'lists' : r === 'activate' || r === 'card' ? 'profile' : r;
+    const cur = r === 'booking' ? 'bookings' : r === 'list' || r === 'share' ? 'lists' : r === 'activate' || r === 'card' || r === 'about' ? 'profile' : r;
     $('#nav').innerHTML = tabs.map(([k, ic, en, od]) => '<a href="#/' + k + '" class="' + (cur === k ? 'on' : '') + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + icon(ic, 22) + '<span>' + L(en, od, 'stack') + '</span></a>').join('');
   }
 
@@ -441,6 +441,7 @@
       '<label class="check-row"><input type="checkbox" name="header"' + (p.header ? ' checked' : '') + '> <span class="od">॥ ଶ୍ରୀ ଜଗନ୍ନାଥ ॥</span> ' + L('line on top of lists', 'ଉପରେ ଲେଖନ୍ତୁ') + '</label>' +
       '<button type="button" class="btn primary full" data-act="' + save + '">' + L('Save', 'ସେଭ୍ କରନ୍ତୁ') + '</button></form>' +
       '<a class="row-card" href="#/card"><span class="qi">' + icon('card', 22) + '</span><div class="grow"><div class="title">' + L('Make visiting card', 'ଭିଜିଟିଂ କାର୍ଡ ତିଆରି') + '</div><div class="small muted">' + L('With your photo, Om, Kalash and Swastik', 'ଆପଣଙ୍କ ଫଟୋ, ଓଁ, କଳସ ଓ ସ୍ୱସ୍ତିକ ସହ') + '</div></div></a>' +
+      '<a class="row-card" href="#/about"><span class="qi">' + icon('sun', 22) + '</span><div class="grow"><div class="title">' + L('About', 'ଆମ ବିଷୟରେ') + '</div><div class="small muted">' + L('Founder, advisor and our purpose', 'ପ୍ରତିଷ୍ଠାତା, ପରାମର୍ଶଦାତା ଓ ଆମ ଉଦ୍ଦେଶ୍ୟ') + '</div></div></a>' +
       '<section class="card"><h2 class="mt0">' + L('Backup', 'ବ୍ୟାକଅପ୍') + '</h2><p class="small muted">' + L('Your bookings live only on this phone. Save a backup file now and then.', 'ବୁକିଂ କେବଳ ଏହି ଫୋନରେ ଅଛି। ବେଳେବେଳେ ବ୍ୟାକଅପ୍ ନିଅନ୍ତୁ।') + '</p>' +
       '<div class="two"><button class="btn ghost" ' + btnAttr(() => {
         const blob = new Blob([S.exportJson()], { type: 'application/json' });
@@ -453,6 +454,27 @@
       (upd.available ? '<button class="btn primary small-btn" ' + btnAttr(applyUpdate) + '>' + L('Update to', 'ଅପଡେଟ୍') + ' v' + esc(upd.available) + '</button>'
         : '<button class="btn ghost small-btn" ' + btnAttr(() => checkUpdate(true)) + '>' + (upd.checking ? '…' : L('Check for updates', 'ଅପଡେଟ୍ ଦେଖନ୍ତୁ')) + '</button>') +
       '</div><p class="small muted">' + L('Updates keep your bookings, profile and license. They download by themselves when the phone is online.', 'ଅପଡେଟରେ ଆପଣଙ୍କ ବୁକିଂ, ପ୍ରୋଫାଇଲ ଓ ଲାଇସେନ୍ସ ସୁରକ୍ଷିତ ରହେ।') + '</p></section>';
+  }
+
+  // ---------- About ----------
+  function aboutScreen() {
+    const person = (role, en, od, noteEn, noteOd) => '<div class="about-person"><div class="label">' + role + '</div><div class="about-name">' + L(en, od) + '</div><p class="small muted">' + L(noteEn, noteOd) + '</p></div>';
+    return '<div class="page-head"><a class="icon-btn" aria-label="Back" href="#/profile">' + icon('back', 22) + '</a><h1 class="grow">' + L('About', 'ଆମ ବିଷୟରେ') + '</h1></div>' +
+      '<section class="about-hero"><img src="img/om.png" alt="Om" width="54" height="54">' +
+      '<div class="about-app">' + esc(PS_CONFIG.appNameEn) + ' · <span class="od">' + esc(PS_CONFIG.appNameOd) + '</span></div>' +
+      '<div class="about-co">OMJMDKS</div><div class="small">Om Jai Maa Dakhinakali Software · <span class="od">ଓଁ ଜୟ ମା\' ଦକ୍ଷିଣାକାଳୀ ସଫ୍ଟୱେର</span></div></section>' +
+      '<section class="card">' +
+      person(L('Founder · Guide', 'ପ୍ରତିଷ୍ଠାତା · ମାର୍ଗଦର୍ଶିକା'), 'Maa Jayashree', 'ମା ଜୟଶ୍ରୀ',
+        'She inspires this work, checks every step and guides what should be done next.',
+        'ସେ ଏହି କାର୍ଯ୍ୟର ପ୍ରେରଣା। ପ୍ରତ୍ୟେକ ପଦକ୍ଷେପ ଦେଖନ୍ତି ଓ ଆଗକୁ କ\'ଣ କରିବାକୁ ହେବ ମାର୍ଗଦର୍ଶନ ଦିଅନ୍ତି।') +
+      '<div class="top-line"></div>' +
+      person(L('Purohit Advisor', 'ପୁରୋହିତ ପରାମର୍ଶଦାତା'), 'Pt. Gatikrushna Mishra', 'ପଣ୍ଡିତ ଗତିକୃଷ୍ଣ ମିଶ୍ର',
+        'Gives the puja lists, guidance on rituals and connection with the purohit community.',
+        'ପୂଜା ତାଲିକା, ବିଧି ବିଷୟରେ ପରାମର୍ଶ ଓ ପୁରୋହିତ ସମାଜ ସହ ଯୋଗାଯୋଗ ଦିଅନ୍ତି।') +
+      '</section>' +
+      '<section class="card about-seva"><p class="mt0">' + L('With the blessings of Maa Dakhinakali, Niranjanpur.', 'ନିରଞ୍ଜନପୁର ମା\' ଦକ୍ଷିଣାକାଳୀଙ୍କ ଆଶୀର୍ବାଦରେ।') + '</p>' +
+      '<p class="small muted">' + L('All earnings from this app go to seva: worship, care of animals and plants, and help for people in need.', 'ଏହି ଆପର ସମସ୍ତ ଆୟ ସେବାରେ ଲାଗେ: ପୂଜା, ଜୀବଜନ୍ତୁ ଓ ଗଛଲତାର ଯତ୍ନ, ଏବଂ ଅସହାୟଙ୍କ ସହାୟତା।') + '</p>' +
+      '<p class="small muted mb0">v' + esc(PS_CONFIG.version) + ' · © OMJMDKS</p></section>';
   }
 
   // ---------- Visiting card ----------
