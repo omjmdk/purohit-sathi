@@ -564,17 +564,30 @@
     // Redraw only when something changed, so a half-filled form is never wiped.
     if (manual || upd.available !== before) render();
   }
+  const APP_FILES = ['index.html', 'client.html', 'manifest.webmanifest', 'sw.js', 'css/app.css', 'css/client.css',
+    'js/config.js', 'js/license-public-key.js', 'js/common.js', 'js/data.js', 'js/qr.js', 'js/cards.js',
+    'js/panji.js', 'js/store.js', 'js/license.js', 'js/app.js', 'js/client.js'];
   async function applyUpdate() {
     toast(T('Updating…', 'ଅପଡେଟ୍ ହେଉଛି…'));
+    try { sessionStorage.setItem('ps.updateTo', upd.available || ''); } catch (e) {}
     try {
+      // Download every app file fresh, skipping the phone's saved copies.
+      await Promise.all(APP_FILES.map((f) => fetch(f, { cache: 'reload' }).catch(() => {})));
+      await Promise.all(APP_FILES.filter((f) => /\.(js|css)$/.test(f)).map((f) => fetch(f + '?v=' + upd.available, { cache: 'reload' }).catch(() => {})));
+      if (window.caches) { const keys = await caches.keys(); await Promise.all(keys.map((k) => caches.delete(k))); }
       if ('serviceWorker' in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r) => r.update().catch(() => {})));
+        await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
       }
-      if (window.caches) { const keys = await caches.keys(); await Promise.all(keys.map((k) => caches.delete(k))); }
     } catch (e) {}
     const u = location.href.replace(/[?#].*$/, '');
     location.replace(u + '?v=' + Date.now() + '#/home');
+  }
+  function checkUpdateResult() {
+    try {
+      const want = sessionStorage.getItem('ps.updateTo'); sessionStorage.removeItem('ps.updateTo');
+      if (want && verNum(PS_CONFIG.version) < verNum(want)) setTimeout(() => toast(T('Update is still arriving. Please try again in a few minutes.', 'ଅପଡେଟ୍ ଆସୁଛି। କିଛି ମିନିଟ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।')), 800);
+    } catch (e) {}
   }
   function noteVersion() {
     try {
@@ -609,7 +622,8 @@
     render();
     // Re-check the trial once an hour while the app stays open.
     setInterval(async () => { const before = lic.mode; lic = await PS_LICENSE.status(); if (lic.mode !== before) render(); }, 3600000);
-    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+    checkUpdateResult();
     // Look for a newer version on GitHub now, every 6 hours, and when the app is reopened.
     if (navigator.onLine !== false) setTimeout(() => checkUpdate(false), 3000);
     setInterval(() => checkUpdate(false), 6 * 3600000);

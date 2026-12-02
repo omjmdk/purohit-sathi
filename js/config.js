@@ -2,10 +2,11 @@
 self.PS_CONFIG = {
   appNameEn: 'Purohit Sathi',
   appNameOd: 'ପୁରୋହିତ ସାଥୀ',
-  // When you publish an update on GitHub, raise this number (e.g. 1.3.0 -> 1.4.0)
+  // When you publish an update on GitHub, raise this number AND the ?v= numbers in index.html and client.html (e.g. 1.3.0 -> 1.4.0)
   // and write what changed below. Phones see "Update available" and then "What's new".
-  version: '1.3.6',
+  version: '1.3.7',
   whatsNewEn: [
+    'The Update button now downloads the new version reliably',
     'New About page (Profile → About): our founder Maa Jayashree and purohit advisor Pt. Gatikrushna Mishra',
     'Profile starts empty: each user enters his own name, mobile, card lines and photo',
     'Maa photo now reads "Jai Maa Dakhinakali"',
@@ -13,6 +14,7 @@ self.PS_CONFIG = {
     'Panji up to 2226 with Odia festivals; Profile → Check for updates'
   ],
   whatsNewOd: [
+    'ଅପଡେଟ୍ ବଟନ ଏବେ ଠିକ୍ ଭାବେ ନୂଆ ସଂସ୍କରଣ ଆଣେ',
     'ନୂଆ "ଆମ ବିଷୟରେ" ପୃଷ୍ଠା (ପ୍ରୋଫାଇଲ → ଆମ ବିଷୟରେ): ପ୍ରତିଷ୍ଠାତା ମା ଜୟଶ୍ରୀ ଓ ପୁରୋହିତ ପରାମର୍ଶଦାତା ପଣ୍ଡିତ ଗତିକୃଷ୍ଣ ମିଶ୍ର',
     'ପ୍ରୋଫାଇଲ ଖାଲି ଆରମ୍ଭ ହୁଏ: ପ୍ରତ୍ୟେକ ବ୍ୟବହାରକାରୀ ନିଜ ନାମ, ମୋବାଇଲ, କାର୍ଡ ଲେଖା ଓ ଫଟୋ ଦିଅନ୍ତି',
     'ମା\'ଙ୍କ ଫଟୋ ତଳେ ଏବେ "ଜୟ ମା\' ଦକ୍ଷିଣାକାଳୀ"',
