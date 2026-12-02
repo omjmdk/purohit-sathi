@@ -4,7 +4,7 @@ self.PS_CONFIG = {
   appNameOd: 'ପୁରୋହିତ ସାଥୀ',
   // When you publish an update on GitHub, raise this number (e.g. 1.3.0 -> 1.4.0)
   // and write what changed below. Phones see "Update available" and then "What's new".
-  version: '1.3.5',
+  version: '1.3.6',
   whatsNewEn: [
     'New About page (Profile → About): our founder Maa Jayashree and purohit advisor Pt. Gatikrushna Mishra',
     'Profile starts empty: each user enters his own name, mobile, card lines and photo',

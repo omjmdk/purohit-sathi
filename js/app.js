@@ -469,8 +469,8 @@
         'ସେ ଏହି କାର୍ଯ୍ୟର ପ୍ରେରଣା। ପ୍ରତ୍ୟେକ ପଦକ୍ଷେପ ଦେଖନ୍ତି ଓ ଆଗକୁ କ\'ଣ କରିବାକୁ ହେବ ମାର୍ଗଦର୍ଶନ ଦିଅନ୍ତି।') +
       '<div class="top-line"></div>' +
       person(L('Purohit Advisor', 'ପୁରୋହିତ ପରାମର୍ଶଦାତା'), 'Pt. Gatikrushna Mishra', 'ପଣ୍ଡିତ ଗତିକୃଷ୍ଣ ମିଶ୍ର',
-        'Gives the puja lists, guidance on rituals and connection with the purohit community.',
-        'ପୂଜା ତାଲିକା, ବିଧି ବିଷୟରେ ପରାମର୍ଶ ଓ ପୁରୋହିତ ସମାଜ ସହ ଯୋଗାଯୋଗ ଦିଅନ୍ତି।') +
+        'Gives the puja lists and guidance on rituals, advises what the app should have and how it should change, and connects us with the purohit community.',
+        'ପୂଜା ତାଲିକା ଓ ବିଧି ବିଷୟରେ ପରାମର୍ଶ ଦିଅନ୍ତି, ଆପରେ କ\'ଣ ରହିବା ଉଚିତ ଓ କ\'ଣ ପରିବର୍ତ୍ତନ ହେବ ସେ ବିଷୟରେ ମାର୍ଗଦର୍ଶନ କରନ୍ତି, ଏବଂ ପୁରୋହିତ ସମାଜ ସହ ଯୋଗାଯୋଗ କରାନ୍ତି।') +
       '</section>' +
       '<section class="card about-seva"><p class="mt0">' + L('With the blessings of Maa Dakhinakali, Niranjanpur.', 'ନିରଞ୍ଜନପୁର ମା\' ଦକ୍ଷିଣାକାଳୀଙ୍କ ଆଶୀର୍ବାଦରେ।') + '</p>' +
       '<p class="small muted">' + L('All earnings from this app go to seva: worship, care of animals and plants, and help for people in need.', 'ଏହି ଆପର ସମସ୍ତ ଆୟ ସେବାରେ ଲାଗେ: ପୂଜା, ଜୀବଜନ୍ତୁ ଓ ଗଛଲତାର ଯତ୍ନ, ଏବଂ ଅସହାୟଙ୍କ ସହାୟତା।') + '</p>' +
