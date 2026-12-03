@@ -5,7 +5,7 @@ const CACHE = 'purohit-sathi-' + ((self.PS_CONFIG && self.PS_CONFIG.version) || 
 const FILES = [
   './', './index.html', './client.html', './list.html', './js/view.js', './js/speak.js', './manifest.webmanifest',
   './css/app.css', './fonts/NotoSansOriya-Bold.ttf',
-  './js/config.js', './js/license-public-key.js', './js/common.js', './js/lists.js', './js/data.js', './js/qr.js', './js/cards.js',
+  './js/config.js', './js/license-public-key.js', './js/common.js', './js/lists.js', './js/data.js', './js/content.js', './js/qr.js', './js/cards.js',
   './js/panji.js', './js/store.js', './js/license.js', './js/docs.js', './js/lock.js', './js/app.js', './js/more.js', './js/money.js',
   './img/maa.jpg', './img/ganesh.jpg', './img/om.png', './img/swastik.png', './img/kalash.png',
   './img/maa-dakhinakali.jpg', './img/om-gold.png', './img/bg-puri.jpg', './img/bg-konark.jpg', './img/bg-lotus.jpg', './img/bg-havan.jpg',

@@ -36,7 +36,9 @@
   }
 
   function dayToDate(d) { return new Date(EPOCH + d * DAY); }
-  function todayDay() { return Math.floor((Date.now() - EPOCH) / DAY); }
+  // Uses the latest date this phone has ever seen, so setting the clock back does not extend a license.
+  function nowMs() { let m = 0; try { m = (JSON.parse(localStorage.getItem(LS)) || {}).maxSeen || 0; } catch (e) {} return Math.max(Date.now(), m); }
+  function todayDay() { return Math.floor((nowMs() - EPOCH) / DAY); }
 
   async function verifyKey(key, phone) {
     if (!window.crypto || !crypto.subtle) return { valid: false, reason: 'insecure' };
@@ -90,16 +92,22 @@
   // Returns { mode: 'licensed' | 'trial' | 'expired', ... }
   async function status() {
     const s = readStore();
+    let tamper = false;
     if (s.key && s.phone) {
       const r = await verifyKey(s.key, s.phone);
-      if (r.valid) return { mode: 'licensed', license: r, phone: s.phone };
-      if (r.reason === 'expired') {
-        const t = trialInfo();
-        return { mode: 'expired', license: r, trial: t, licenseExpired: true };
+      const t0 = trialInfo();
+      if (r.valid) {
+        // Rakshya Kavach: a license number blocked by OMJMDKS (revoked.json) stops working.
+        const blocked = window.PS_CONTENT && PS_CONTENT.revoked().includes(r.serial);
+        if (blocked) return { mode: 'expired', license: r, trial: t0, blocked: true, clockBack: t0.clockBack };
+        return { mode: 'licensed', license: r, phone: s.phone, clockBack: t0.clockBack };
       }
+      if (r.reason === 'expired') return { mode: 'expired', license: r, trial: t0, licenseExpired: true, clockBack: t0.clockBack };
+      // The saved license was changed by hand (or copied from another phone).
+      if (r.reason === 'signature' || r.reason === 'phone' || r.reason === 'format') tamper = true;
     }
     const t = trialInfo();
-    return { mode: t.daysLeft > 0 ? 'trial' : 'expired', trial: t };
+    return { mode: t.daysLeft > 0 ? 'trial' : 'expired', trial: t, tamper, clockBack: t.clockBack };
   }
 
   async function activate(key, phone) {

@@ -105,3 +105,11 @@ fonts/              Noto Sans Oriya (SIL Open Font License)
 ```
 
 Samagri quantities are starting defaults. Check them and change them in `js/data.js` to match local practice. Panji values are calculated approximately, so confirm important muhurta with a printed Panji.
+
+## v1.5 · Rakshya Kavach (signed updates)
+
+- `content.json` — puja/event lists and the notice to purohits. `revoked.json` — blocked license numbers.
+- Both are published from the private OMJMDKS master app and are **digitally signed**. The app accepts them only if the
+  signature matches `js/license-public-key.js`; changed or fake files are ignored and the built-in lists keep working.
+- Do not edit these two files by hand.
+- The pages use a Content Security Policy (no outside scripts) and the app warns about a changed license or a wrong phone date.

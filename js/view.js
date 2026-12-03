@@ -1,6 +1,8 @@
 // list.html: what a family sees after scanning the purohit's QR code. The list is rebuilt from the
 // app's own lists using the short code in the link. No phone number of the family is ever in the link.
-(function () {
+(async function () {
+  // Newest signed lists from OMJMDKS (waits a few seconds at most; built-in lists otherwise).
+  if (window.PS_CONTENT) await PS_CONTENT.ready(4000);
   const bar = document.getElementById('bar'), out = document.getElementById('pages');
   let o;
   try { o = PS.decodeShare(location.hash.slice(1)); } catch (e) { o = null; }

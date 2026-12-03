@@ -41,7 +41,7 @@
       toast(T('Saved', 'ସେଭ୍ ହେଲା')); A.ui.moneyForm = null; onDone ? onDone(e) : render();
     });
     const cats = type === 'in' ? INC_CATS : EXP_CATS;
-    return '<form id="' + id + '" class="card form" onsubmit="return false"><h2 class="mt0">' + (type === 'in' ? L('Money received', 'ଟଙ୍କା ମିଳିଲା') : L('Expense', 'ଖର୍ଚ୍ଚ')) + '</h2>' +
+    return '<form id="' + id + '" class="card form"><h2 class="mt0">' + (type === 'in' ? L('Money received', 'ଟଙ୍କା ମିଳିଲା') : L('Expense', 'ଖର୍ଚ୍ଚ')) + '</h2>' +
       '<div class="two">' + field(L('Amount ₹', 'ଟଙ୍କା ₹'), '<input name="amount" type="number" min="1" inputmode="numeric" required value="' + esc((preset && preset.amount) || '') + '" data-autofocus>') +
       field(L('Date', 'ତାରିଖ'), '<input name="date" type="date" required value="' + esc((preset && preset.date) || A.todayIso()) + '">') + '</div>' +
       '<div class="field"><span>' + L('Paid by', 'କିପରି') + '</span><div class="chips wrap">' + MODES.map(([k, en, od], i) => '<label class="chip-radio"><input type="radio" name="mode" value="' + k + '"' + (i === 0 ? ' checked' : '') + '><span>' + L(en, od) + '</span></label>').join('') + '</div></div>' +
@@ -216,7 +216,7 @@
     const add = act(() => { const desc = $('#r-desc').value.trim(), rate = Number($('#r-rate').value); if (!desc) return; d.rates.push({ desc, rate }); S.save(); render(); });
     return head('#/bills', 'My rate list', 'ମୋ ଦର ତାଲିକା') + '<p class="small muted pad">' + L('Saved items appear as suggestions when you write a bill.', 'ବିଲ୍ ଲେଖିବା ବେଳେ ଏଗୁଡ଼ିକ ଦେଖାଯିବ।') + '</p>' +
       '<div class="card list">' + (d.rates.length ? d.rates.map((r, i) => '<div class="money-row"><span class="grow">' + esc(r.desc) + '</span><b>' + rs(r.rate) + '</b><button class="icon-btn sm" aria-label="Remove" ' + btnAttr(() => { d.rates.splice(i, 1); S.save(); render(); }) + '>' + icon('x', 14) + '</button></div>').join('') : '<div class="empty">—</div>') + '</div>' +
-      '<form class="card form" onsubmit="return false"><div class="two"><input id="r-desc" placeholder="' + esc(T('e.g. Satyanarayan Pala', 'ଯେପରି ସତ୍ୟନାରାୟଣ ପାଲା')) + '"><input id="r-rate" type="number" min="0" placeholder="₹"></div><button type="button" class="btn primary full" data-act="' + add + '">' + L('Add', 'ଯୋଡ଼ନ୍ତୁ') + '</button></form>';
+      '<form class="card form"><div class="two"><input id="r-desc" placeholder="' + esc(T('e.g. Satyanarayan Pala', 'ଯେପରି ସତ୍ୟନାରାୟଣ ପାଲା')) + '"><input id="r-rate" type="number" min="0" placeholder="₹"></div><button type="button" class="btn primary full" data-act="' + add + '">' + L('Add', 'ଯୋଡ଼ନ୍ତୁ') + '</button></form>';
   };
 
   // ---------- Reminders (Barshika / Shraddha) ----------
@@ -248,7 +248,7 @@
     return head('#/profile', 'Barshika / Shraddha reminders', 'ବର୍ଷିକିଆ / ଶ୍ରାଦ୍ଧ ସ୍ମରଣ') +
       '<p class="small muted pad">' + L('Home shows reminders 15 days before. Send the family a reminder message on WhatsApp.', 'ଘର ପୃଷ୍ଠାରେ ୧୫ ଦିନ ପୂର୍ବରୁ ଦେଖାଯିବ।') + '</p>' +
       '<div class="card list">' + (all.length ? all.map((r) => remRow(r, true)).join('') : '<div class="empty">' + L('No reminders yet.', 'ସ୍ମରଣ ନାହିଁ।') + '</div>') + '</div>' +
-      '<form id="remf" class="card form" onsubmit="return false"><h2 class="mt0">' + L('Add reminder', 'ସ୍ମରଣ ଯୋଡ଼ନ୍ତୁ') + '</h2>' +
+      '<form id="remf" class="card form"><h2 class="mt0">' + L('Add reminder', 'ସ୍ମରଣ ଯୋଡ଼ନ୍ତୁ') + '</h2>' +
       field(L('Family', 'ଯଜମାନ'), '<select name="fam"><option value="">—</option>' + fams.map((f) => '<option value="' + esc(f.id) + '">' + esc(f.name + ' · ' + f.id) + '</option>').join('') + '</select>') +
       field(L('For', 'ବିଷୟ'), '<input name="title" required value="' + esc(T('Barshika', 'ବର୍ଷିକିଆ')) + '">') +
       field(L('Date', 'ତାରିଖ'), '<input name="date" type="date" required value="' + A.todayIso() + '">') +

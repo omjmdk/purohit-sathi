@@ -131,7 +131,11 @@
     const renew = dte != null && dte <= 7 ? '<a class="banner warm" href="#/activate">' + icon('key', 18) + '<span>' + L('Your license ends in ' + dte + ' days. Tap to renew.', 'ଆପଣଙ୍କ ଲାଇସେନ୍ସ ' + odNum(dte) + ' ଦିନରେ ଶେଷ ହେବ। ନବୀକରଣ କରନ୍ତୁ।') + '</span></a>' : '';
     const hooks = (profile().phone && mobileProblem(profile().phone) && lic.mode !== 'licensed' ? '<a class="banner warm" href="#/profile">' + icon('phone', 18) + '<span>' + L('Please correct your mobile number in Profile. It goes on every list you share.', 'ପ୍ରୋଫାଇଲରେ ଆପଣଙ୍କ ମୋବାଇଲ ନମ୍ବର ଠିକ୍ କରନ୍ତୁ। ଏହା ପ୍ରତି ତାଲିକାରେ ଯାଏ।') + '</span></a>' : '') +
       (window.PSX_HOOKS && PSX_HOOKS.homeTop ? PSX_HOOKS.homeTop() : '');
-    return updBanner + news + renew + trialBanner + setup + hooks +
+    const nt = window.PS_CONTENT && PS_CONTENT.notice();
+    const kavach = (lic.clockBack ? '<div class="banner warm">' + icon('sun', 18) + '<span>' + L("Your phone's date or time looks wrong. Please set the correct date in phone Settings.", 'ଫୋନର ତାରିଖ/ସମୟ ଭୁଲ ଦେଖାଯାଉଛି। ଫୋନ ସେଟିଂସରେ ଠିକ୍ ତାରିଖ ରଖନ୍ତୁ।') + '</span></div>' : '') +
+      (lic.tamper ? '<a class="banner warm" href="#/activate">' + icon('key', 18) + '<span>' + L('The saved license on this phone was changed and is not valid. Please activate again with your key.', 'ଏହି ଫୋନରେ ରଖାଯାଇଥିବା ଲାଇସେନ୍ସ ବଦଳିଯାଇଛି। ଦୟାକରି ପୁଣି ସକ୍ରିୟ କରନ୍ତୁ।') + '</span></a>' : '') +
+      (nt ? '<div class="banner notice">' + icon('sun', 18) + '<span>' + L(esc(nt.en || nt.od), esc(nt.od || nt.en)) + '</span></div>' : '');
+    return updBanner + news + kavach + renew + trialBanner + setup + hooks +
       '<section class="hero">' +
       '<div class="darshan" aria-label="Darshan">' +
       '<figure class="arch"><div class="arch-frame"><img src="img/ganesh.jpg" alt="Lord Ganesh" width="480" height="600"></div><figcaption>' + L('Shri Ganeshaya Namah', 'ଶ୍ରୀ ଗଣେଶାୟ ନମଃ', 'stack') + '</figcaption></figure>' +
@@ -251,7 +255,7 @@
     });
     const opt = (val, en, od, cur) => '<option value="' + esc(val) + '"' + (cur === val ? ' selected' : '') + '>' + esc(T(en, od)) + '</option>';
     return '<div class="page-head"><a class="icon-btn" aria-label="Back" href="' + (b ? '#/booking/' + encodeURIComponent(b.id) : '#/bookings') + '">' + icon('back', 22) + '</a><h1>' + (b ? L('Edit booking', 'ବୁକିଂ ବଦଳାନ୍ତୁ') : L('New booking', 'ନୂଆ ବୁକିଂ')) + '</h1><span></span></div>' +
-      '<form id="bform" class="card form" onsubmit="return false">' +
+      '<form id="bform" class="card form">' +
       field(L('Puja / event', 'ପୂଜା / କାର୍ଯ୍ୟ'), '<select name="tpl" id="f-tpl">' + tplIds().map((k) => opt(k, D.TEMPLATES[k].en, D.TEMPLATES[k].od, v.tpl)).join('') + '</select>') +
       '<div class="two">' + field(L('Date', 'ତାରିଖ'), '<input type="date" name="date" required value="' + esc(v.date) + '">') + field(L('Time', 'ସମୟ'), '<input type="time" name="time" value="' + esc(v.time) + '">') + '</div>' +
       '<fieldset class="fam-box"><legend>' + L('Jajman (family) · required', 'ଯଜମାନ · ଆବଶ୍ୟକ') + '</legend>' +
@@ -342,7 +346,7 @@
       (rows.length ? '' : '<div class="empty">' + L('No items.', 'କିଛି ନାହିଁ।') + '</div>') + '</div>';
     if (editable) {
       html += ui.editList
-        ? '<form class="card form add-item" id="addform" onsubmit="return false"><div class="small strong">' + L('Add item to this list', 'ନୂଆ ସାମଗ୍ରୀ ଯୋଡ଼ନ୍ତୁ') + '</div>' +
+        ? '<form class="card form add-item" id="addform"><div class="small strong">' + L('Add item to this list', 'ନୂଆ ସାମଗ୍ରୀ ଯୋଡ଼ନ୍ତୁ') + '</div>' +
           '<div class="two"><input name="en" required placeholder="Item (English)"><input name="od" class="od" placeholder="ସାମଗ୍ରୀ (ଓଡ଼ିଆ)"></div>' +
           '<div class="two"><input name="q" placeholder="' + esc(T('Qty e.g. 2 kg', 'ପରିମାଣ')) + '"><select name="sec">' + D.SECTIONS.map(([k, en, od]) => '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(T(en, od)) + '</option>').join('') + '</select></div>' +
           '<div class="two"><button type="button" class="btn primary" ' + btnAttr(() => addItem(b)) + '>' + L('Add', 'ଯୋଡ଼ନ୍ତୁ') + '</button><button type="button" class="btn ghost" ' + btnAttr(() => { ui.editList = false; render(); }) + '>' + L('Done editing', 'ହୋଇଗଲା') + '</button></div>' +
@@ -502,7 +506,7 @@
     });
     const inks = [['#C8102E', 'Red · ଲାଲ'], ['#7A1F1F', 'Maroon · ମରୁନ'], ['#1F1A17', 'Black · କଳା']];
     return '<div class="page-head"><h1>' + L('Profile', 'ପ୍ରୋଫାଇଲ') + '</h1></div>' + licCard +
-      '<form id="pform" class="card form" onsubmit="return false"><p class="small muted mt0">' + L('Shown on every list, QR card, visiting card and PDF you share.', 'ପ୍ରତ୍ୟେକ ତାଲିକା, କାର୍ଡ ଓ ପିଡିଏଫରେ ଦେଖାଯିବ।') + '</p>' +
+      '<form id="pform" class="card form"><p class="small muted mt0">' + L('Shown on every list, QR card, visiting card and PDF you share.', 'ପ୍ରତ୍ୟେକ ତାଲିକା, କାର୍ଡ ଓ ପିଡିଏଫରେ ଦେଖାଯିବ।') + '</p>' +
       '<div class="photo-row"><div class="avatar' + (p.photo ? '' : ' empty') + '">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="Your photo">' : '') + '</div>' +
       '<div class="photo-actions"><label class="btn ghost file-btn">' + icon('camera', 18) + (p.photo ? L('Change photo', 'ଫଟୋ ବଦଳାନ୍ତୁ') : L('Add your photo', 'ଫଟୋ ଦିଅନ୍ତୁ')) +
       '<input type="file" accept="image/*" data-ch="' + act(async (e) => {
@@ -563,7 +567,8 @@
       '</section>' +
       '<section class="card about-seva"><p class="mt0">' + L('With the blessings of Maa Dakhinakali, Niranjanpur.', 'ନିରଞ୍ଜନପୁର ମା\' ଦକ୍ଷିଣାକାଳୀଙ୍କ ଆଶୀର୍ବାଦରେ।') + '</p>' +
       '<p class="small muted">' + L('All earnings from this app go to seva: worship, care of animals and plants, and help for people in need.', 'ଏହି ଆପର ସମସ୍ତ ଆୟ ସେବାରେ ଲାଗେ: ପୂଜା, ଜୀବଜନ୍ତୁ ଓ ଗଛଲତାର ଯତ୍ନ, ଏବଂ ଅସହାୟଙ୍କ ସହାୟତା।') + '</p>' +
-      '<p class="small muted mb0">v' + esc(PS_CONFIG.version) + ' · © OMJMDKS</p></section>';
+      '<p class="small muted mb0">v' + esc(PS_CONFIG.version) + ' · © 2026 OMJMDKS · ' + L('All rights reserved. Copying or changing this app is not allowed. The only genuine link is', 'ସର୍ବସ୍ୱତ୍ୱ ସଂରକ୍ଷିତ। ଏହି ଆପ୍ କପି କିମ୍ବା ବଦଳାଇବା ମନା। ଏକମାତ୍ର ଅସଲି ଲିଙ୍କ') + ' ' + esc(PS_CONFIG.publicUrl || appBase()) + '</p>' +
+      '<p class="small muted mb0">🛡 ' + L('Rakshya Kavach: lists and updates from OMJMDKS are digitally signed; changed or fake files are rejected.', 'ରକ୍ଷା କବଚ: OMJMDKS ର ତାଲିକା ଓ ଅପଡେଟ୍ ଡିଜିଟାଲ ଦସ୍ତଖତ ଯୁକ୍ତ; ବଦଳା କିମ୍ବା ନକଲି ଫାଇଲ ଗ୍ରହଣ ହୁଏ ନାହିଁ।') + '</p></section>';
   }
 
   // ---------- Visiting card ----------
@@ -580,8 +585,9 @@
         const url = $('#vcard').toDataURL('image/png');
         const w = window.open('', '_blank');
         if (!w) return alert('Allow pop-ups to print');
-        w.document.write('<!doctype html><title>Visiting card</title><style>@page{size:A4;margin:10mm}body{margin:0;display:grid;grid-template-columns:repeat(2,89mm);gap:4mm;justify-content:center}img{width:89mm;height:51mm;border:0.2mm dashed #ccc}</style>' + Array(10).fill('<img src="' + url + '">').join('') + '<script>onload=function(){print()}<\/script>');
+        w.document.write('<!doctype html><title>Visiting card</title><style>@page{size:A4;margin:10mm}body{margin:0;display:grid;grid-template-columns:repeat(2,89mm);gap:4mm;justify-content:center}img{width:89mm;height:51mm;border:0.2mm dashed #ccc}</style>' + Array(10).fill('<img src="' + url + '">').join(''));
         w.document.close();
+        setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 700);
       }) + '>' + icon('print', 18) + L('Print 10 on A4', 'A4ରେ ୧୦ଟି') + '</button></div>' +
       '<a class="link center-block" href="#/profile">' + L('Edit details in Profile', 'ପ୍ରୋଫାଇଲରେ ବଦଳାନ୍ତୁ') + '</a>';
   }
@@ -622,9 +628,9 @@
       ? '<div class="lic ok">' + icon('key', 18) + '<div><b>' + L('Already licensed', 'ଲାଇସେନ୍ସ ସକ୍ରିୟ ଅଛି') + ' · ' + L(PS_LICENSE.planName(lic.license.plan)[0], PS_LICENSE.planName(lic.license.plan)[1]) + '</b><div class="small">#' + lic.license.serial + (lic.license.expires ? ' · ' + L('valid till', 'ପର୍ଯ୍ୟନ୍ତ') + ' ' + esc(lic.license.expires.toISOString().slice(0, 10)) : ' · ' + L('lifetime', 'ଆଜୀବନ')) + '</div></div></div>'
       : lic.mode === 'trial'
         ? '<div class="lic">' + icon('key', 18) + '<div><b>' + L('Free trial', 'ମାଗଣା ପରୀକ୍ଷା') + ': ' + lic.trial.daysLeft + ' ' + L('of', 'ରୁ') + ' ' + lic.trial.total + ' ' + L('days left', 'ଦିନ ବାକି') + '</b><div class="small">' + L('All features work during the trial.', 'ପରୀକ୍ଷା ସମୟରେ ସବୁ ସୁବିଧା ଅଛି।') + '</div></div></div>'
-        : '<div class="lic bad">' + icon('key', 18) + '<div><b>' + (lic.licenseExpired ? L('Your license has expired', 'ଲାଇସେନ୍ସ ସମୟ ଶେଷ') : L('Your free trial has ended', 'ମାଗଣା ପରୀକ୍ଷା ଶେଷ ହେଲା')) + '</b><div class="small">' + L('Enter a license key to keep using the app. Your bookings are safe.', 'ଲାଇସେନ୍ସ କି ଦିଅନ୍ତୁ। ଆପଣଙ୍କ ବୁକିଂ ସୁରକ୍ଷିତ।') + '</div></div></div>';
+        : '<div class="lic bad">' + icon('key', 18) + '<div><b>' + (lic.blocked ? L('This license has been stopped by OMJMDKS', 'ଏହି ଲାଇସେନ୍ସ OMJMDKS ଦ୍ୱାରା ବନ୍ଦ କରାଯାଇଛି') : lic.licenseExpired ? L('Your license has expired', 'ଲାଇସେନ୍ସ ସମୟ ଶେଷ') : L('Your free trial has ended', 'ମାଗଣା ପରୀକ୍ଷା ଶେଷ ହେଲା')) + '</b><div class="small">' + (lic.blocked ? L('Please contact OMJMDKS on WhatsApp. Your bookings are safe — you can still make a backup (Profile → Backup).', 'ଦୟାକରି ହ୍ୱାଟସଆପରେ OMJMDKS ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ। ଆପଣଙ୍କ ବୁକିଂ ସୁରକ୍ଷିତ — ବ୍ୟାକଅପ୍ କରିପାରିବେ (ପ୍ରୋଫାଇଲ → ବ୍ୟାକଅପ୍)।') : L('Enter a license key to keep using the app. Your bookings are safe.', 'ଲାଇସେନ୍ସ କି ଦିଅନ୍ତୁ। ଆପଣଙ୍କ ବୁକିଂ ସୁରକ୍ଷିତ।')) + '</div></div></div>';
     return '<div class="page-head"><h1>' + L('License', 'ଲାଇସେନ୍ସ') + '</h1></div>' + head +
-      '<form class="card form" onsubmit="return false">' +
+      '<form class="card form">' +
       field(L('Your mobile number', 'ଆପଣଙ୍କ ମୋବାଇଲ ନମ୍ବର'), '<input id="a-phone" type="tel" inputmode="tel" placeholder="98xxxxxxxx" value="' + esc(p.phone) + '">') +
       field(L('License key', 'ଲାଇସେନ୍ସ କି'), '<textarea id="a-key" rows="4" spellcheck="false" autocomplete="off" placeholder="PS1-…" ' + (pendingKey ? '' : 'data-autofocus') + '>' + esc(pendingKey ? 'PS1-' + pendingKey : '') + '</textarea>') +
       '<div id="a-msg" class="msg" role="status"></div>' +
@@ -657,7 +663,7 @@
     if (manual || upd.available !== before) render();
   }
   const APP_FILES = ['index.html', 'client.html', 'list.html', 'js/view.js', 'js/speak.js', 'manifest.webmanifest', 'sw.js', 'css/app.css',
-    'js/config.js', 'js/license-public-key.js', 'js/common.js', 'js/lists.js', 'js/data.js', 'js/qr.js', 'js/cards.js',
+    'js/config.js', 'js/license-public-key.js', 'js/common.js', 'js/lists.js', 'js/data.js', 'js/content.js', 'js/qr.js', 'js/cards.js',
     'js/panji.js', 'js/store.js', 'js/license.js', 'js/docs.js', 'js/lock.js', 'js/app.js', 'js/more.js', 'js/money.js'];
   async function applyUpdate() {
     toast(T('Updating…', 'ଅପଡେଟ୍ ହେଉଛି…'));
@@ -737,7 +743,18 @@
     // Look for a newer version on GitHub now, every 6 hours, and when the app is reopened.
     if (navigator.onLine !== false) setTimeout(() => checkUpdate(false), 3000);
     setInterval(() => checkUpdate(false), 6 * 3600000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(false); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkUpdate(false); if (window.PS_CONTENT) PS_CONTENT.refresh(); } });
+    // Rakshya Kavach: signed lists and blocked-license list from OMJMDKS.
+    if (window.PS_CONTENT) {
+      PS_CONTENT.onChange(async (what) => {
+        const before = lic.mode + (lic.blocked ? 'b' : '');
+        lic = await PS_LICENSE.status();
+        const quiet = /^#\/(home|lists)?$/.test(location.hash || '#/');
+        if (what.includes('content')) toast(T('Puja lists updated by OMJMDKS', 'OMJMDKS ପୂଜା ତାଲିକା ଅପଡେଟ୍ କଲେ'));
+        if (quiet || before !== lic.mode + (lic.blocked ? 'b' : '')) render();
+      });
+      if (navigator.onLine !== false) setTimeout(() => PS_CONTENT.refresh(), 1500);
+    }
   }
   start();
 })();

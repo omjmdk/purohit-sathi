@@ -51,3 +51,5 @@
 
   window.PS = { esc, L, T, setLang, getLang, encodeShare, decodeShare, fmtDate, fmtTime12, odNum, b64uEncode };
 })();
+// Forms never reload the page (works with the Content Security Policy, no inline handlers).
+document.addEventListener('submit', (e) => e.preventDefault(), true);

@@ -379,3 +379,4 @@ body.big-text .qty-btn { font-size: 15px; }
 .spk-btn { color: var(--maroon); border: 1.5px solid var(--line2); border-radius: 50%; }
 .spk-btn.live { background: #1D7A46; color: #fff; border-color: #1D7A46; animation: spkpulse 1.2s infinite; }
 @keyframes spkpulse { 50% { box-shadow: 0 0 0 6px rgba(29,122,70,.3); } }
+.banner.notice { background: #FFF8DB; color: #4A3500; border: 1px solid #F1DC8A; }

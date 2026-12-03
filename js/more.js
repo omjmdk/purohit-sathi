@@ -160,7 +160,7 @@
       '<a class="btn ghost" href="tel:' + esc(f.phone) + '">' + icon('phone', 16) + L('Call', 'କଲ୍') + '</a>' +
       '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/91' + esc(f.phone) + '">' + icon('chat', 16) + 'WhatsApp</a>' +
       '<a class="btn ghost" href="#/booking/new">' + icon('plus', 16) + L('Booking', 'ବୁକିଂ') + '</a></div></section>' +
-      '<form class="card form" onsubmit="return false">' +
+      '<form class="card form">' +
       field(L('Family name', 'ଯଜମାନଙ୍କ ନାମ'), '<input id="fm-name" value="' + esc(f.name) + '">') +
       field(L('Mobile (main)', 'ମୋବାଇଲ'), '<input value="' + esc(f.phone) + '" readonly>') +
       field(L('Other mobile (optional)', 'ଅନ୍ୟ ମୋବାଇଲ'), '<input id="fm-alt" type="tel" value="' + esc(f.alt || '') + '">') +
@@ -314,7 +314,7 @@
       await PS_DOCS.loadFont();
       const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
       const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#7A0A14'); g.addColorStop(1, '#3A0208'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
-      const ic = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'icons/icon-512.png'; });
+      const ic = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'icons/purohit-512.png'; });
       if (ic) { x.save(); x.beginPath(); x.roundRect ? x.roundRect(390, 90, 300, 300, 60) : x.rect(390, 90, 300, 300); x.clip(); x.drawImage(ic, 390, 90, 300, 300); x.restore(); }
       x.textAlign = 'center'; x.fillStyle = '#FFE9B8'; x.font = 'bold 78px PSOdia, sans-serif'; x.fillText('Purohit Sathi', 540, 490);
       x.fillStyle = '#F4C85A'; x.font = 'bold 60px PSOdia, sans-serif'; x.fillText('ପୁରୋହିତ ସାଥୀ', 540, 570);
@@ -348,7 +348,7 @@
       '<a class="btn whatsapp full" target="_blank" rel="noopener" href="' + esc(fb) + '">' + icon('chat', 18) + L('Feedback on WhatsApp', 'ହ୍ୱାଟସଆପରେ ମତାମତ') + '</a></section>' +
       '<section class="card"><h2 class="mt0">' + L('Refer a purohit', 'ଜଣେ ପୁରୋହିତଙ୍କୁ ଜଣାନ୍ତୁ') + '</h2><p class="small muted">' + L('Send the app link to a fellow purohit. Your name goes with it as "Referred by".', 'ସାଥୀ ପୁରୋହିତଙ୍କୁ ଲିଙ୍କ ପଠାନ୍ତୁ।') + '</p>' +
       '<a class="btn whatsapp full" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(ref) + '">' + icon('chat', 18) + L('Refer on WhatsApp', 'ହ୍ୱାଟସଆପରେ ପଠାନ୍ତୁ') + '</a></section>' +
-      '<form class="card form" onsubmit="return false">' + field(L('Who told you about this app? (optional)', 'କିଏ ଏହି ଆପ୍ ବିଷୟରେ କହିଲେ? (ଇଚ୍ଛାଧୀନ)'), '<input id="refby" value="' + esc(p.referredBy || '') + '" placeholder="' + esc(T('Name / mobile', 'ନାମ / ମୋବାଇଲ')) + '">') +
+      '<form class="card form">' + field(L('Who told you about this app? (optional)', 'କିଏ ଏହି ଆପ୍ ବିଷୟରେ କହିଲେ? (ଇଚ୍ଛାଧୀନ)'), '<input id="refby" value="' + esc(p.referredBy || '') + '" placeholder="' + esc(T('Name / mobile', 'ନାମ / ମୋବାଇଲ')) + '">') +
       '<button type="button" class="btn ghost full" data-act="' + saveRef + '">' + L('Save', 'ସେଭ୍') + '</button></form>';
   };
 

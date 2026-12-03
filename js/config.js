@@ -4,8 +4,9 @@ self.PS_CONFIG = {
   appNameOd: 'ପୁରୋହିତ ସାଥୀ',
   // When you publish an update on GitHub, raise this number AND the ?v= numbers in index.html (e.g. 1.3.0 -> 1.4.0)
   // and write what changed below. Phones see "Update available" and then "What's new".
-  version: '1.4.4',
+  version: '1.5.0',
   whatsNewEn: [
+    '🛡 Rakshya Kavach: puja lists and notices from OMJMDKS now arrive by themselves and are digitally signed — changed or fake files are rejected. Stronger protection against changing the phone date and against copied licenses',
     'Your own mobile number is now checked (10 digits, starting 6–9), so lists and cards always show a correct number',
     '🔊 Listen icon: hear any list read aloud (tap again to stop). Families also get it on the page that opens from the QR. Sound stops when the list is closed',
     'New app icon also for phones that installed the app earlier (Chrome asks once to update the icon)',
@@ -18,6 +19,7 @@ self.PS_CONFIG = {
     'Dakshina & accounts, estimates, bills & receipts, Barshika reminders, backup to WhatsApp/Drive, feedback & referral'
   ],
   whatsNewOd: [
+    '🛡 ରକ୍ଷା କବଚ: OMJMDKS ର ପୂଜା ତାଲିକା ଓ ସୂଚନା ଏବେ ନିଜେ ଆସେ ଓ ଡିଜିଟାଲ ଦସ୍ତଖତ ଯୁକ୍ତ — ବଦଳା କିମ୍ବା ନକଲି ଫାଇଲ ଗ୍ରହଣ ହୁଏ ନାହିଁ। ଫୋନ ତାରିଖ ବଦଳାଇବା ଓ ନକଲି ଲାଇସେନ୍ସ ବିରୋଧରେ ଅଧିକ ସୁରକ୍ଷା',
     'ଆପଣଙ୍କ ମୋବାଇଲ ନମ୍ବର ଏବେ ଯାଞ୍ଚ ହୁଏ (୧୦ ଅଙ୍କ, ୬–୯ ରେ ଆରମ୍ଭ), ତେଣୁ ତାଲିକା ଓ କାର୍ଡରେ ଠିକ୍ ନମ୍ବର ଯାଏ',
     '🔊 ଶୁଣନ୍ତୁ ଆଇକନ: ତାଲିକା ପଢ଼ି ଶୁଣାଏ (ପୁଣି ଛୁଇଁଲେ ବନ୍ଦ)। QR ସ୍କାନ କଲେ ଯଜମାନଙ୍କ ପାଇଁ ମଧ୍ୟ। ତାଲିକା ବନ୍ଦ କଲେ ଶବ୍ଦ ବନ୍ଦ',
     'ପୂର୍ବରୁ ଇନଷ୍ଟଲ୍ ଥିବା ଫୋନରେ ମଧ୍ୟ ନୂଆ ଆଇକନ (Chrome ଥରେ ପଚାରିବ)',

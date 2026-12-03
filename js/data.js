@@ -171,10 +171,14 @@
     const out = name.split(/(\s+|[(),])/).map((w) => (WORDS[w] || (/[\u0B00-\u0B7F]/.test(w) ? translit(w) : w))).join('');
     return out.charAt(0).toUpperCase() + out.slice(1);
   }
+  // Purohit's own lists (js/lists.js, or a newer signed content.json from OMJMDKS). Can be re-applied later.
   const ownMeta = {};
-  if (window.PS_LISTS) {
-    const G = window.PS_LISTS.GLOSS || {};
-    Object.entries(window.PS_LISTS.LISTS).forEach(([id, [en, od, text]]) => {
+  function applyLists(LISTS, G) {
+    G = G || {};
+    Object.keys(ownMeta).forEach((id) => { delete T[id]; delete ownMeta[id]; });
+    Object.entries(LISTS || {}).forEach(([id, v]) => {
+      if (!Array.isArray(v) || typeof v[2] !== 'string') return;
+      const [en, od, text] = v;
       const rows = [];
       text.split('\n').map((l) => l.trim()).filter(Boolean).forEach((line) => {
         const i = line.lastIndexOf(':');
@@ -182,17 +186,19 @@
         let q = (i >= 0 ? line.slice(i + 1) : '').trim();
         const unsure = /\?$/.test(q) || /\?$/.test(name);
         q = q.replace(/\?$/, '').trim();
-        const key = 'o:' + name.replace(/\?$/, '');
-        if (!I[key]) I[key] = [G[name.replace(/\?$/, '')] || englishName(name.replace(/\?$/, '')), name.replace(/\?$/, '')];
+        const clean = name.replace(/\?$/, '');
+        const key = 'o:' + clean;
+        I[key] = [G[clean] || englishName(clean), clean];
         let n = null, unit = '';
         if (q === '~') unit = 'asneeded';
         else if (q) { const m = q.match(/^([0-9.]+)\s*(.*)$/); if (m) { n = Number(m[1]); unit = UNIT_OD[m[2].trim()] || m[2].trim() || 'pc'; } }
         rows.push([key, n, unit, 0, unsure ? 1 : 0]);
       });
-      T[id] = { en, od, guests: 0, own: 1, samagri: rows };
+      T[id] = { en: String(en), od: String(od), guests: 0, own: 1, samagri: rows };
       ownMeta[id] = 1;
     });
   }
+  if (window.PS_LISTS) applyLists(window.PS_LISTS.LISTS, window.PS_LISTS.GLOSS);
 
   const SECTIONS = [
     ['samagri', 'Samagri', 'ସାମଗ୍ରୀ', 'Samagri', 'ସାମଗ୍ରୀ'],
@@ -265,5 +271,5 @@
     return out;
   }
 
-  window.PS_DATA = { ITEMS: I, UNITS: U, TEMPLATES: T, SECTIONS, odNum, buildList, textQty, translit };
+  window.PS_DATA = { ITEMS: I, UNITS: U, TEMPLATES: T, SECTIONS, odNum, buildList, textQty, translit, applyLists };
 })();
