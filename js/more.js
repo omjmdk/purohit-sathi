@@ -192,8 +192,9 @@
         lockUi.code = await PS_LOCK.setSecret(lockUi.type, v); lockUi.step = null; lockUi.first = null; render();
       };
       if (isPin) {
-        A.afterRender.push(() => { const el = $('#pin-in'); if (el) { el.focus(); el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, '').slice(0, 4); if (el.value.length === 4) take(el.value); }); } });
-        return head('#/lock', 'App lock', 'ଆପ୍ ଲକ୍') + '<section class="card center"><h2 class="mt0">' + title + '</h2><input id="pin-in" class="pin-in" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"></section>' +
+        A.afterRender.push(() => { const el = $('#pin-in'); const eye = $('#pin-eye'); if (eye && el) eye.addEventListener('click', () => { const sh = el.type === 'password'; el.type = sh ? 'text' : 'password'; eye.setAttribute('aria-pressed', String(sh)); eye.innerHTML = (sh ? '🙈 ' + L('Hide', 'ଲୁଚାନ୍ତୁ') : '👁 ' + L('Show', 'ଦେଖାନ୍ତୁ')); el.focus(); });
+          if (el) { el.focus(); el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, '').slice(0, 4); if (el.value.length === 4) take(el.value); }); } });
+        return head('#/lock', 'App lock', 'ଆପ୍ ଲକ୍') + '<section class="card center"><h2 class="mt0">' + title + '</h2><div class="pin-wrap"><input id="pin-in" class="pin-in" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"><button type="button" class="pin-eye" id="pin-eye" aria-pressed="false">👁 ' + L('Show', 'ଦେଖାନ୍ତୁ') + '</button></div></section>' +
           '<button class="link center-block" ' + btnAttr(() => { lockUi.step = null; render(); }) + '>' + L('Cancel', 'ବାତିଲ୍') + '</button>';
       }
       A.afterRender.push(() => { const el = $('#pat-set'); if (el) PS_LOCK.attachPattern(el, take); });
@@ -337,6 +338,30 @@
       '<button class="btn ghost full" data-act="' + poster + '">' + icon('image', 18) + L('Install poster with QR', 'QR ସହ ପୋଷ୍ଟର') + '</button></section>';
   };
 
+
+  // ================= JOIN (opt-in) =================
+  // The purohit can choose to tell OMJMDKS that he uses the app. Nothing is sent unless he taps the button and sends the WhatsApp message himself.
+  function joinLink() {
+    const p = A.profile(), c = PS_CONFIG;
+    let tr = ''; try { const t = JSON.parse(localStorage.getItem('ps.license.v1')) || {}; if (t.trialStart) tr = new Date(t.trialStart).toISOString().slice(0, 10); } catch (e) {}
+    const msg = 'Namaskar 🙏 I have started using Purohit Sathi.\n' +
+      'Name: ' + (p.nameEn || '-') + (p.nameOd ? ' / ' + p.nameOd : '') + '\n' +
+      'Mobile: ' + (p.phone || '-') + '\n' +
+      'Area: ' + ([p.area, p.city].filter(Boolean).join(', ') || '-') + '\n' +
+      'App version: ' + c.version + (tr ? ' · Trial started: ' + tr : '') + '\n\n' +
+      'ନମସ୍କାର 🙏 ମୁଁ ପୁରୋହିତ ସାଥୀ ଆପ୍ ବ୍ୟବହାର ଆରମ୍ଭ କରିଛି।';
+    return 'https://wa.me/' + c.sellerWhatsApp + '?text=' + encodeURIComponent(msg);
+  }
+  function joinCard(withLater) {
+    const d = S.get();
+    const sent = act(() => { window.open(joinLink(), '_blank', 'noopener'); d.joinSent = Date.now(); S.save(); setTimeout(render, 600); });
+    const later = act(() => { d.joinLater = Date.now(); S.save(); render(); });
+    return '<section class="card join-card"><b>' + L('Let OMJMDKS know you are using the app', 'OMJMDKS କୁ ଜଣାନ୍ତୁ ଯେ ଆପଣ ଆପ୍ ବ୍ୟବହାର କରୁଛନ୍ତି') + '</b>' +
+      '<p class="small muted">' + L("Optional. Sends your name, mobile and area to OMJMDKS Support on WhatsApp, so we can help you, remind you before the trial ends and tell you about new lists. Families' details are never sent.", 'ଇଚ୍ଛାଧୀନ। ଆପଣଙ୍କ ନାମ, ମୋବାଇଲ ଓ ଅଞ୍ଚଳ ହ୍ୱାଟସଆପରେ OMJMDKS କୁ ଯାଏ, ଯାହାଦ୍ୱାରା ଆମେ ସାହାଯ୍ୟ କରିପାରିବୁ, ଟ୍ରାଏଲ ଶେଷ ପୂର୍ବରୁ ଜଣାଇବୁ ଓ ନୂଆ ତାଲିକା ବିଷୟରେ କହିବୁ। ଯଜମାନଙ୍କ ତଥ୍ୟ କେବେ ଯାଏ ନାହିଁ।') + '</p>' +
+      '<a class="btn whatsapp full" target="_blank" rel="noopener" href="' + esc(joinLink()) + '" data-act="' + sent + '">' + icon('chat', 18) + L('Join · send on WhatsApp', 'ଯୋଗ ଦିଅନ୍ତୁ · ହ୍ୱାଟସଆପରେ ପଠାନ୍ତୁ') + '</a>' +
+      (withLater ? '<button class="link center-block" data-act="' + later + '">' + L('Not now', 'ଏବେ ନୁହେଁ') + '</button>' : '') + '</section>';
+  }
+
   // ================= FEEDBACK & REFERRAL =================
   X.help = function () {
     const p = A.profile(), c = PS_CONFIG;
@@ -344,6 +369,7 @@
     const ref = 'Namaskar 🙏 I use Purohit Sathi for bookings, puja lists in Odia, Panji and accounts. Try it free for 30 days:\n' + A.appBase() + '\n\nReferred by ' + (p.nameEn || '') + (p.phone ? ' (' + p.phone + ')' : '') + '\n\nନମସ୍କାର 🙏 ପୁରୋହିତ ସାଥୀ ଆପ୍ ୩୦ ଦିନ ମାଗଣା ଚେଷ୍ଟା କରନ୍ତୁ।';
     const saveRef = act(() => { p.referredBy = $('#refby').value.trim(); S.save(); toast(T('Saved', 'ସେଭ୍ ହେଲା')); });
     return head('#/profile', 'Feedback & refer', 'ମତାମତ ଓ ଜଣାନ୍ତୁ') +
+      (S.get().joinSent ? '<div class="banner">' + '<span>✓</span><span class="grow">' + L('You have joined. Thank you!', 'ଆପଣ ଯୋଗ ଦେଇଛନ୍ତି। ଧନ୍ୟବାଦ!') + '</span></div>' : '') + joinCard(false) +
       '<section class="card"><h2 class="mt0">' + L('Send feedback', 'ମତାମତ ପଠାନ୍ତୁ') + '</h2><p class="small muted">' + L('Tell us what to improve or which list to add. It goes to OMJMDKS Support on WhatsApp.', 'କ\'ଣ ଭଲ କରିବା କିମ୍ବା କେଉଁ ତାଲିକା ଯୋଡ଼ିବା ଜଣାନ୍ତୁ।') + '</p>' +
       '<a class="btn whatsapp full" target="_blank" rel="noopener" href="' + esc(fb) + '">' + icon('chat', 18) + L('Feedback on WhatsApp', 'ହ୍ୱାଟସଆପରେ ମତାମତ') + '</a></section>' +
       '<section class="card"><h2 class="mt0">' + L('Refer a purohit', 'ଜଣେ ପୁରୋହିତଙ୍କୁ ଜଣାନ୍ତୁ') + '</h2><p class="small muted">' + L('Send the app link to a fellow purohit. Your name goes with it as "Referred by".', 'ସାଥୀ ପୁରୋହିତଙ୍କୁ ଲିଙ୍କ ପଠାନ୍ତୁ।') + '</p>' +
@@ -371,6 +397,8 @@
     const d = S.get();
     if (!d.bookings.length && !d.profile.nameEn) h += '<section class="card"><b>' + L('New phone? Restore your backup', 'ନୂଆ ଫୋନ? ବ୍ୟାକଅପ୍ ଫେରାନ୍ତୁ') + '</b><p class="small muted">' + L('If you used Purohit Sathi before, open your backup file here.', 'ପୂର୍ବରୁ ବ୍ୟବହାର କରିଥିଲେ ବ୍ୟାକଅପ୍ ଫାଇଲ ଖୋଲନ୍ତୁ।') + '</p><label class="btn ghost full file-btn">' + L('Restore from backup', 'ବ୍ୟାକଅପ୍ ଫେରାନ୍ତୁ') + '<input type="file" accept="application/json,.json" data-ch="' + act((e) => { const f = e.target.files[0]; if (f) restoreFile(f); }) + '"></label></section>';
     else if (backupDue()) h += '<div class="banner warm">' + icon('save', 18) + '<span class="grow">' + L('Time for a backup of your bookings.', 'ବୁକିଂର ବ୍ୟାକଅପ୍ ନେବା ସମୟ।') + '</span><button class="btn primary small-btn" ' + btnAttr(() => doBackup(false)) + '>' + L('Backup', 'ବ୍ୟାକଅପ୍') + '</button></div>';
+    const pp = d.profile || {};
+    if (!d.joinSent && pp.nameEn && /^[6-9]\d{9}$/.test(String(pp.phone || '')) && (!d.joinLater || Date.now() - d.joinLater > 7 * 86400000)) h += joinCard(true);
     if (!PS_LOCK.settings().on && d.bookings.length >= 3 && !d.lockHintSeen) h += '<div class="banner">' + icon('lock', 18) + '<span class="grow">' + L('Keep families\' details private: turn on App lock.', 'ଯଜମାନଙ୍କ ତଥ୍ୟ ସୁରକ୍ଷିତ ରଖନ୍ତୁ: ଆପ୍ ଲକ୍ ଚାଲୁ କରନ୍ତୁ।') + '</span><a class="btn ghost small-btn" href="#/lock">' + L('Set', 'ରଖନ୍ତୁ') + '</a><button class="icon-btn sm" aria-label="Close" ' + btnAttr(() => { d.lockHintSeen = 1; S.save(); render(); }) + '>' + icon('x', 14) + '</button></div>';
     return h;
   };

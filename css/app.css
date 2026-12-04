@@ -380,3 +380,10 @@ body.big-text .qty-btn { font-size: 15px; }
 .spk-btn.live { background: #1D7A46; color: #fff; border-color: #1D7A46; animation: spkpulse 1.2s infinite; }
 @keyframes spkpulse { 50% { box-shadow: 0 0 0 6px rgba(29,122,70,.3); } }
 .banner.notice { background: #FFF8DB; color: #4A3500; border: 1px solid #F1DC8A; }
+
+.g-eye { display: block; margin: 0 auto 6px; background: transparent; border: 1px solid rgba(244,200,90,.6); color: #F4C85A; border-radius: 999px; padding: 4px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+.g-dots i.t { transition: none; background: transparent !important; border-color: transparent; color: #FFE7A3; font-style: normal; font-weight: 800; font-size: 26px; line-height: 18px; width: 18px; overflow: visible; text-align: center; font-family: system-ui, sans-serif; }
+.pin-wrap { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pin-wrap .pin-in { margin: 8px 0; }
+.pin-eye { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--maroon); background: #fff; color: var(--maroon); font: inherit; font-weight: 700; cursor: pointer; }
+.join-card { border: 1px solid #BFE3CB; background: #EEF8F1; }

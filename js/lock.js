@@ -38,7 +38,7 @@
       '<img class="g-wm" src="img/om-gold.png" alt="">' +
       '<div class="g-who"><div class="g-ring"><img src="img/maa-dakhinakali.jpg" alt="Maa Dakhinakali"></div><div class="g-app">Purohit Sathi<small class="od">ପୁରୋହିତ ସାଥୀ</small></div></div>' +
       '<div class="g-prompt" id="g-prompt" role="status"></div>' +
-      '<div id="g-pinUI"><div class="g-dots" id="g-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="g-pad" id="g-pad"></div></div>' +
+      '<div id="g-pinUI"><div class="g-dots" id="g-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button type="button" class="g-eye" id="g-eye" aria-pressed="false">👁 Show · <span class="od">ଦେଖାନ୍ତୁ</span></button><div class="g-pad" id="g-pad"></div></div>' +
       '<div id="g-patUI"><div class="g-pat" id="g-pat"><svg id="g-patSvg" viewBox="0 0 300 300" aria-label="Pattern"></svg></div></div>' +
       '<div class="g-links"><button type="button" id="g-fpBtn">' + FP_SVG + '<span>Fingerprint · <span class="od">ଆଙ୍ଗୁଠି</span></span></button><button type="button" id="g-toForgot">Forgot? · <span class="od">ଭୁଲିଗଲେ?</span></button></div>' +
       '</section>' +
@@ -60,6 +60,7 @@
         : '<button type="button" data-k="' + k + '">' + k + '<small>' + OD[k] + '</small></button>').join('');
     $('g-splash').addEventListener('click', endSplash);
     $('g-pad').addEventListener('click', padClick);
+    $('g-eye').addEventListener('click', () => eyeToggle());
     $('g-fpBtn').addEventListener('click', fingerprint);
     $('g-toForgot').addEventListener('click', () => { $('g-rc').value = ''; $('g-rcMsg').textContent = ''; setAsk(); show('g-forgot'); });
     $('g-back').addEventListener('click', openLock);
@@ -105,6 +106,7 @@
     if (s.fp && !lockedOut()) setTimeout(fingerprint, 300);
   }
   function done() {
+    eyeToggle(false);
     unlockedOnce = true; fails = 0; show(null);
     if (onUnlocked) { const f = onUnlocked; onUnlocked = null; f(); }
   }
@@ -127,7 +129,15 @@
     const s = read();
     if (await hash(s.salt, secret) === s.hash) done(); else wrong();
   }
-  function drawDots() { [...$('g-dots').children].forEach((d, i) => d.classList.toggle('f', i < entry.length)); }
+  let showPin = false;
+  function drawDots() { [...$('g-dots').children].forEach((d, i) => { d.classList.toggle('f', i < entry.length && !showPin); d.classList.toggle('t', showPin && i < entry.length); d.textContent = showPin && i < entry.length ? entry[i] : ''; }); }
+  function eyeToggle(force) {
+    showPin = typeof force === 'boolean' ? force : !showPin;
+    const b = $('g-eye'); if (!b) return;
+    b.setAttribute('aria-pressed', String(showPin));
+    b.innerHTML = showPin ? '🙈 Hide · <span class="od">ଲୁଚାନ୍ତୁ</span>' : '👁 Show · <span class="od">ଦେଖାନ୍ତୁ</span>';
+    drawDots();
+  }
   function padClick(e) {
     const b = e.target.closest('button'); if (!b || lockedOut()) return;
     const k = b.dataset.k;
