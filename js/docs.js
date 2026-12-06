@@ -86,18 +86,20 @@
         y += 56; ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke(); y += 16;
       }
     };
-    const FOOT = 170;
+    const FOOT = 215; // room for the footer text and the "Get the app" QR
+    // Where the notes and the UPI QR go: full width under the content, or into the empty right column.
+    let areaX = M, areaW = W - 2 * M;
     newPage(true);
     if (doc.kind === 'list') {
       const rows = doc.rows || [];
       const two = !rows.some((r) => r.sub) || rows.length > 30;
       const colW = two ? (W - 2 * M - 30) / 2 : W - 2 * M;
       const rowH = rows.some((r) => r.sub) ? 64 : 46;
-      let col = 0, top = y, i = 0;
+      let col = 0, top = y, i = 0, leftEnd = y;
       while (i < rows.length) {
         if (y + rowH > H - FOOT) {
-          if (two && col === 0) { col = 1; y = top; continue; }
-          newPage(false); top = y; col = 0; continue;
+          if (two && col === 0) { leftEnd = y; col = 1; y = top; continue; }
+          newPage(false); top = y; col = 0; leftEnd = y; continue;
         }
         const r = rows[i], x = M + col * (colW + 30);
         if (i % 2 === 0) { ctx.fillStyle = 'rgba(200,16,46,0.04)'; ctx.fillRect(x, y, colW, rowH); }
@@ -111,6 +113,10 @@
         ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y + rowH); ctx.lineTo(x + colW, y + rowH); ctx.stroke();
         y += rowH; i++;
       }
+      // The list ended in the right column: use the space under it, never on top of the left column.
+      if (two && col === 1) { areaX = M + colW + 30; areaW = colW; y += 10; }
+      else if (two && rows.length) { areaX = M + colW + 30; areaW = colW; y = top; } // right column of this page is still empty
+      else y = Math.max(y, leftEnd);
     } else if (doc.kind === 'table') {
       const t = doc.table, tw = W - 2 * M;
       const head = () => { ctx.fillStyle = ink; ctx.fillRect(M, y, tw, 50); ctx.fillStyle = '#fff'; ctx.font = F(26); let x = M; t.cols.forEach((c) => { ctx.textAlign = c.align || 'left'; ctx.fillText(c.t, c.align === 'right' ? x + c.w * tw - 10 : x + 10, y + 34); x += c.w * tw; }); y += 54; };
@@ -140,14 +146,16 @@
       });
     }
     // notes (on the last page)
+    const resetArea = () => { areaX = M; areaW = W - 2 * M; };
     (doc.notes || []).forEach((n) => {
-      ctx.font = F(24, '600'); const lines = wrap(ctx, n, W - 2 * M - 20);
-      if (y + lines.length * 32 + 20 > H - FOOT) newPage(false);
-      ctx.fillStyle = '#444'; ctx.textAlign = 'left'; lines.forEach((l) => { ctx.fillText(l, M + 10, y + 34); y += 32; }); y += 8;
+      ctx.font = F(24, '600'); let lines = wrap(ctx, n, areaW - 20);
+      if (y + lines.length * 32 + 20 > H - FOOT) { newPage(false); resetArea(); ctx.font = F(24, '600'); lines = wrap(ctx, n, areaW - 20); }
+      ctx.fillStyle = '#444'; ctx.textAlign = 'left'; lines.forEach((l) => { ctx.fillText(l, areaX + 10, y + 34); y += 32; }); y += 8;
     });
     if (doc.extraQr && doc.extraQr.text) {
-      if (y + 300 > H - FOOT) newPage(false);
-      qrDraw(ctx, doc.extraQr.text, W / 2 - 120, y + 20, 240, '#000'); ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.font = F(26); ctx.fillText(doc.extraQr.label || '', W / 2, y + 290); y += 300;
+      if (y + 320 > H - FOOT) { newPage(false); resetArea(); }
+      const cx = areaX + areaW / 2;
+      qrDraw(ctx, doc.extraQr.text, cx - 120, y + 20, 240, '#000'); ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.font = F(26); ctx.fillText(fit(ctx, doc.extraQr.label || '', areaW - 10), cx, y + 290); y += 300;
     }
     // footers
     pages.forEach((c, i) => {
