@@ -165,7 +165,7 @@
     'ମାଳ': 'garland', 'ମାଳୀ': 'mala', 'ଗାମୁଛା': 'gamuchha', 'ମଠା': 'silk cloth', 'ଘେର': 'frame', 'ଦୀପ': 'diya', 'ଅଖଣ୍ଡ': 'akhanda', 'ଗଛ': 'plant',
     'ତେଲ': 'oil', 'ଗୁଣ୍ଡ': 'powder', 'କାଠ': 'wood', 'ପିତଳ': 'brass', 'ଥାଳି': 'plate', 'ନାଲି': 'red', 'ଧଳା': 'white', 'କଳା': 'black', 'ହଳଦିଆ': 'yellow',
     'ସବୁଜ': 'green', 'ନୀଳ': 'blue', 'ଗୋଲାପି': 'pink', 'କମଳା': 'orange', 'ବାଇଗଣି': 'purple', 'ନୂଆ': 'new', 'ପତାକା': 'flag', 'ଦକ୍ଷିଣା': 'dakshina',
-    'ଚନ୍ଦନ': 'sandal', 'ମୃତ୍ତିକା': 'soil', 'ପାତ୍ରୀ': 'vessel', 'ସୂତା': 'thread', 'ଗୋଟା': 'whole', 'କଞ୍ଚା': 'raw', 'ପାଚିଲା': 'ripe', 'ଫଳ': 'fruit', 'ଲଡୁ': 'laddu', 'ବରଣ': 'barana', 'ପୂଜା': 'puja', 'କଟନ': 'cotton', 'ଗୋଡ଼': 'foot', 'ଧୁଆ': 'washing', 'ଡାଲା': 'tray', 'ଗିନା': 'bowl', 'କରିଆ': 'cloth piece', 'ଲୁହା': 'iron', 'କପଡ଼ା': 'cloth', 'ବହି': 'book', 'ଘଡ଼ି': 'pot', 'ମାଠିଆ': 'pitcher', 'ଚାଉଳ': 'rice', 'ଡାଲି': 'dal' };
+    'ଚନ୍ଦନ': 'sandal', 'ମୃତ୍ତିକା': 'soil', 'ପାତ୍ରୀ': 'vessel', 'ସୂତା': 'thread', 'ଗୋଟା': 'whole', 'କଞ୍ଚା': 'raw', 'ପାଚିଲା': 'ripe', 'ଫଳ': 'fruit', 'ଲଡୁ': 'laddu', 'ବରଣ': 'barana', 'ପୂଜା': 'puja', 'କଟନ': 'cotton', 'ଗୋଡ଼': 'foot', 'ଧୁଆ': 'washing', 'ଡାଲା': 'tray', 'ଢାଳ': 'water pot', 'ଗିନା': 'bowl', 'କରିଆ': 'cloth piece', 'ଲୁହା': 'iron', 'କପଡ଼ା': 'cloth', 'ବହି': 'book', 'ଘଡ଼ି': 'pot', 'ମାଠିଆ': 'pitcher', 'ଚାଉଳ': 'rice', 'ଡାଲି': 'dal' };
   function englishName(name) {
     if (/^[\x00-\x7F]+$/.test(name)) return name;
     const out = name.split(/(\s+|[(),])/).map((w) => (WORDS[w] || (/[\u0B00-\u0B7F]/.test(w) ? translit(w) : w))).join('');
