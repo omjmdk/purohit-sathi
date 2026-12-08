@@ -197,6 +197,11 @@
       T[id] = { en: String(en), od: String(od), guests: 0, own: 1, samagri: rows };
       ownMeta[id] = 1;
     });
+    // Lists that were merged into another one: old bookings and old QR links still open the new list.
+    const ALIAS = { shubha: 'yajna' };
+    Object.entries(ALIAS).forEach(([old, to]) => {
+      if (!T[old] && T[to]) { T[old] = Object.assign({}, T[to], { hidden: 1 }); ownMeta[old] = 1; }
+    });
   }
   if (window.PS_LISTS) applyLists(window.PS_LISTS.LISTS, window.PS_LISTS.GLOSS);
 
