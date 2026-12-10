@@ -4,9 +4,8 @@ self.PS_CONFIG = {
   appNameOd: 'ପୁରୋହିତ ସାଥୀ',
   // When you publish an update on GitHub, raise this number AND the ?v= numbers in index.html (e.g. 1.3.0 -> 1.4.0)
   // and write what changed below. Phones see "Update available" and then "What's new".
-  version: '1.5.3',
+  version: '1.5.2',
   whatsNewEn: [
-    'Send only the items you choose: tick items in the list and only the ticked items go to the family (PDF, picture, QR). Select all / Clear all buttons added',
     'Fixed: in long lists the note and UPI QR no longer cover the items; the last row no longer hides behind the "Get the app" QR',
     'Join button: tell OMJMDKS you use the app with one WhatsApp message (optional) · 👁 Show/Hide button when typing your App lock PIN',
     '🛡 Rakshya Kavach: puja lists and notices from OMJMDKS now arrive by themselves and are digitally signed — changed or fake files are rejected. Stronger protection against changing the phone date and against copied licenses',
@@ -22,7 +21,6 @@ self.PS_CONFIG = {
     'Dakshina & accounts, estimates, bills & receipts, Barshika reminders, backup to WhatsApp/Drive, feedback & referral'
   ],
   whatsNewOd: [
-    'ବଛା ଜିନିଷ ମାତ୍ର ପଠାନ୍ତୁ: ତାଲିକାରେ ଟିକ୍ ଦିଅନ୍ତୁ, କେବଳ ଟିକ୍ ଥିବା ଜିନିଷ ଯଜମାନଙ୍କୁ ଯିବ (PDF, ଛବି, QR)। ସବୁ ବାଛନ୍ତୁ / ସବୁ ହଟାନ୍ତୁ ବଟନ',
     'ସଂଶୋଧନ: ଲମ୍ବା ତାଲିକାରେ ସୂଚନା ଓ UPI QR ଆଉ ଜିନିଷ ଉପରେ ପଡ଼େ ନାହିଁ; ଶେଷ ଧାଡ଼ି "Get the app" QR ପଛରେ ଲୁଚେ ନାହିଁ',
     'ଯୋଗ ଦିଅନ୍ତୁ ବଟନ: ଗୋଟିଏ ହ୍ୱାଟସଆପ ମେସେଜରେ OMJMDKS କୁ ଜଣାନ୍ତୁ (ଇଚ୍ଛାଧୀନ) · ଆପ୍ ଲକ୍ PIN ଲେଖିବା ବେଳେ 👁 ଦେଖାନ୍ତୁ/ଲୁଚାନ୍ତୁ ବଟନ',
     '🛡 ରକ୍ଷା କବଚ: OMJMDKS ର ପୂଜା ତାଲିକା ଓ ସୂଚନା ଏବେ ନିଜେ ଆସେ ଓ ଡିଜିଟାଲ ଦସ୍ତଖତ ଯୁକ୍ତ — ବଦଳା କିମ୍ବା ନକଲି ଫାଇଲ ଗ୍ରହଣ ହୁଏ ନାହିଁ। ଫୋନ ତାରିଖ ବଦଳାଇବା ଓ ନକଲି ଲାଇସେନ୍ସ ବିରୋଧରେ ଅଧିକ ସୁରକ୍ଷା',
