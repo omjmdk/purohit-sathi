@@ -219,11 +219,11 @@
   function printPages(pages) {
     const w = window.open('', '_blank');
     if (!w) return false;
-    // Each page sits in a box a little shorter than A4, and only the boxes BETWEEN pages start a new sheet,
+    // Each page fills one sheet of whatever paper is chosen (A4, Letter, Legal), and only the boxes BETWEEN pages start a new sheet,
     // so the printer never adds empty sheets.
-    w.document.write('<!DOCTYPE html><title>Print</title><style>@page{size:A4;margin:0}html,body{margin:0;padding:0}' +
-      '.pg{width:210mm;height:296mm;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;break-inside:avoid;page-break-inside:avoid}' +
-      '.pg+.pg{break-before:page;page-break-before:always}.pg img{max-width:100%;max-height:100%;display:block}</style>' +
+    w.document.write('<!DOCTYPE html><title>Print</title><style>@page{margin:0}html,body{margin:0;padding:0}' +
+      '.pg{width:100%;height:99vh;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;break-inside:avoid;page-break-inside:avoid}' +
+      '.pg+.pg{break-before:page;page-break-before:always}.pg img{max-width:100%;max-height:99vh;width:auto;height:auto;display:block}</style>' +
       pages.map((p) => '<div class="pg"><img src="' + p.toDataURL('image/jpeg', 0.9) + '"></div>').join(''));
     w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 500);
     return true;
