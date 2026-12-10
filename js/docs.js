@@ -219,7 +219,12 @@
   function printPages(pages) {
     const w = window.open('', '_blank');
     if (!w) return false;
-    w.document.write('<!DOCTYPE html><title>Print</title><style>@page{size:A4;margin:0}body{margin:0}img{width:100%;display:block;page-break-after:always}</style>' + pages.map((p) => '<img src="' + p.toDataURL('image/jpeg', 0.9) + '">').join(''));
+    // Each page sits in a box a little shorter than A4, and only the boxes BETWEEN pages start a new sheet,
+    // so the printer never adds empty sheets.
+    w.document.write('<!DOCTYPE html><title>Print</title><style>@page{size:A4;margin:0}html,body{margin:0;padding:0}' +
+      '.pg{width:210mm;height:296mm;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;break-inside:avoid;page-break-inside:avoid}' +
+      '.pg+.pg{break-before:page;page-break-before:always}.pg img{max-width:100%;max-height:100%;display:block}</style>' +
+      pages.map((p) => '<div class="pg"><img src="' + p.toDataURL('image/jpeg', 0.9) + '"></div>').join(''));
     w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 500);
     return true;
   }
