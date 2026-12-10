@@ -16,7 +16,8 @@
   const appUrl = (PS_CONFIG.publicUrl || location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''));
   function items() {
     // Quantities the purohit changed come as text in his language; show that text.
-    return PS_DATA.buildList(o.t, o.g, { excluded: o.x, extras: o.e }).map((x) => {
+    const only = Array.isArray(o.y) ? new Set(o.y) : null; // only the items the purohit ticked
+    return PS_DATA.buildList(o.t, o.g, { excluded: o.x, extras: o.e }).filter((x) => !only || x.extra || only.has(x.key)).map((x) => {
       if (!o.q || !o.q[x.key]) return x;
       const q = PS_DATA.textQty(o.q[x.key]);
       return Object.assign({}, x, { qEn: q.en, qOd: q.od, blank: false });

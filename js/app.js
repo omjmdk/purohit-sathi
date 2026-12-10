@@ -325,8 +325,11 @@
     const done = items.filter((x) => checks[x.key]).length;
     const pct = items.length ? Math.round(done / items.length * 100) : 0;
     const isBooking = !!b.id;
-    let html = '<div class="section-head"><h2>' + L('Samagri checklist', 'ସାମଗ୍ରୀ ତାଲିକା') + '</h2><span class="small strong accent">' + done + ' / ' + items.length + ' ' + L('ready', 'ପ୍ରସ୍ତୁତ') + '</span></div>' +
+    const setAll = (on) => btnAttr(() => { const c = {}; if (on) items.forEach((x) => { c[x.key] = true; }); b.checks = c; if (b.id) S.upsertBooking(b); render(); });
+    let html = '<div class="section-head"><h2>' + L('Samagri list', 'ସାମଗ୍ରୀ ତାଲିକା') + '</h2><span class="small strong accent">✓ ' + done + ' / ' + items.length + ' ' + L('selected', 'ବଛାଯାଇଛି') + '</span></div>' +
       '<div class="bar"><div style="width:' + pct + '%"></div></div>' +
+      '<p class="small muted mb0">' + L('Tick the items you want. Only the ticked items go to the family (PDF, picture, QR). If nothing is ticked, the whole list goes.', 'ଦରକାରୀ ଜିନିଷରେ ଟିକ୍ ଦିଅନ୍ତୁ। କେବଳ ଟିକ୍ ଥିବା ଜିନିଷ ଯଜମାନଙ୍କୁ ଯିବ (PDF, ଛବି, QR)। କିଛି ଟିକ୍ ନ ଥିଲେ ପୂରା ତାଲିକା ଯିବ।') + '</p>' +
+      '<div class="pick-bar"><button type="button" class="chip sm" ' + setAll(true) + '>' + L('Select all', 'ସବୁ ବାଛନ୍ତୁ') + '</button><button type="button" class="chip sm" ' + setAll(false) + '>' + L('Clear all', 'ସବୁ ହଟାନ୍ତୁ') + '</button></div>' +
       (secs.length > 1 ? '<div class="tabs4">' + secs.map(([k, , , en, od]) => '<button class="tab ' + (cur === k ? 'on' : '') + '" ' + btnAttr(() => { ui.listTab[uiKey] = k; render(); }) + '>' + L(en, od, 'stack') + '</button>').join('') + '</div>' : '');
     if (cur === 'bhoga' && t.bhoga && t.bhoga.length) {
       html += '<div class="bhoga-bar"><span><b>' + L(t.bhogaEn || 'Bhoga', t.bhogaOd || 'ଭୋଗ') + '</b></span><span class="stepper">' +
@@ -352,7 +355,7 @@
           '<div class="two"><button type="button" class="btn primary" ' + btnAttr(() => addItem(b)) + '>' + L('Add', 'ଯୋଡ଼ନ୍ତୁ') + '</button><button type="button" class="btn ghost" ' + btnAttr(() => { ui.editList = false; render(); }) + '>' + L('Done editing', 'ହୋଇଗଲା') + '</button></div>' +
           ((b.excluded || []).length ? '<button type="button" class="link" ' + btnAttr(() => { b.excluded = []; S.upsertBooking(b); render(); }) + '>' + L('Restore removed items', 'ହଟାଯାଇଥିବା ଫେରାନ୍ତୁ') + ' (' + b.excluded.length + ')</button>' : '') + '</form>'
         : '<div class="row-between"><button class="link" ' + btnAttr(() => { ui.editList = true; render(); }) + '>' + L('Edit list (add / remove items)', 'ତାଲିକା ବଦଳାନ୍ତୁ') + '</button>' +
-          '<button class="link" ' + btnAttr(() => { b.checks = {}; S.upsertBooking(b); render(); }) + '>' + L('Reset ticks', 'ପୁଣି ଆରମ୍ଭ') + '</button></div>' +
+          '</div>' +
           (Object.keys(b.qty || {}).length ? '<button class="link" ' + btnAttr(() => { if (confirm(T('Put all quantities back to the default?', 'ସବୁ ପରିମାଣ ପୂର୍ବ ପରି କରିବେ?'))) { b.qty = {}; S.upsertBooking(b); render(); } }) + '>' + L('Reset all quantities', 'ସବୁ ପରିମାଣ ପୂର୍ବ ପରି') + '</button>' : '');
     }
     return html;
@@ -725,7 +728,7 @@
 
   // Shared helpers for the other screens (js/more.js)
   window.PSA = { $, icon, act, btnAttr, field, toast, render: () => render(), go, todayIso, profile, priestName, tplName, tplIds, listFor, myDefaults,
-    families, familyByPhone, saveFamily, speakBtn, cleanMobile, mobileProblem, familyOf, appBase, afterRender, ui, getLic: () => lic, verNum, bookingRow };
+    families, familyByPhone, saveFamily, speakBtn, cleanMobile, mobileProblem, familyOf, appBase, afterRender, ui, getLic: () => lic, verNum, bookingRow, tplState };
 
   async function start() {
     S.load();

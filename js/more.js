@@ -14,17 +14,25 @@
 
   // ================= SHARE =================
   function shareSource(parts) {
-    const p = A.profile();
+    let src;
     if (parts[1] === 'b') {
       const b = S.get().bookings.find((x) => x.id === parts[2]);
       if (!b) return null;
       const fam = A.familyOf(b);
-      return { b, tpl: b.tpl, items: A.listFor(b), famName: b.host, famId: fam ? fam.id : (b.familyId || ''), date: b.date, time: b.time, venue: b.venue, back: '#/booking/' + encodeURIComponent(b.id), waTo: (() => { const ph = A.cleanMobile(b.hostPhone); return ph.length === 10 ? '91' + ph : ''; })() };
+      src = { b, checks: b.checks || {}, tpl: b.tpl, items: A.listFor(b), famName: b.host, famId: fam ? fam.id : (b.familyId || ''), date: b.date, time: b.time, venue: b.venue, back: '#/booking/' + encodeURIComponent(b.id), waTo: (() => { const ph = A.cleanMobile(b.hostPhone); return ph.length === 10 ? '91' + ph : ''; })() };
+    } else {
+      const tpl = parts[2], t = D.TEMPLATES[tpl];
+      if (!t) return null;
+      const g = Number(parts[3]) || t.guests;
+      const st = (A.tplState && A.tplState[tpl]) || { checks: {}, excluded: [], extras: [] };
+      src = { b: { excluded: st.excluded, extras: st.extras }, checks: st.checks || {}, tpl, items: D.buildList(tpl, g, { excluded: st.excluded, extras: st.extras, defaults: A.myDefaults(tpl) }), famName: '', famId: '', back: '#/list/' + tpl, waTo: '' };
     }
-    const tpl = parts[2], t = D.TEMPLATES[tpl];
-    if (!t) return null;
-    const g = Number(parts[3]) || t.guests;
-    return { tpl, items: D.buildList(tpl, g, { defaults: A.myDefaults(tpl) }), famName: '', famId: '', back: '#/list/' + tpl, waTo: '' };
+    // Only the items the purohit ticked go to the family. Nothing ticked = the whole list.
+    src.all = src.items;
+    src.picked = src.all.filter((x) => src.checks[x.key]);
+    src.onlyPicked = src.picked.length > 0 && A.ui.sharePick !== 'all';
+    if (src.onlyPicked) src.items = src.picked;
+    return src;
   }
   const itemName = (x, lang) => lang === 'en' ? x.en : lang === 'or' ? x.od : x.od;
   const itemSub = (x, lang) => lang === 'both' && x.en !== x.od ? x.en : '';
@@ -60,6 +68,17 @@
     const o = { t: src.tpl, l: lang, n: p.nameEn || undefined, o: p.nameOd || undefined, p: p.phone || undefined, a: p.area || undefined, k: p.ink && p.ink !== '#C8102E' ? p.ink : undefined, j: p.header ? 1 : undefined, u: p.upi || undefined,
       f: src.famName || undefined, i: src.famId || undefined, d: src.date || undefined, tm: src.time || undefined, g: b.guests || undefined,
       x: b.excluded && b.excluded.length ? b.excluded : undefined, e: b.extras && b.extras.length ? b.extras : undefined, q: Object.keys(q).length ? q : undefined, s: A.todayIso() };
+    if (src.onlyPicked) {
+      // Send the shorter of: the ticked items (y) or the left-out items (x).
+      const keep = new Set(src.items.map((x) => x.key));
+      const base = src.all.filter((x) => !x.extra);
+      const y = base.filter((x) => keep.has(x.key)).map((x) => x.key);
+      const xx = (b.excluded || []).concat(base.filter((x) => !keep.has(x.key)).map((x) => x.key));
+      if (JSON.stringify(y).length < JSON.stringify(xx).length) { o.y = y; delete o.x; } else { o.x = xx.length ? xx : undefined; }
+      const ex = (b.extras || []).filter((e, i) => keep.has('x' + i));
+      o.e = ex.length ? ex : undefined;
+      if (!y.length) o.y = []; // only extra items ticked
+    }
     return A.appBase() + 'list.html#' + PS.encodeShare(o);
   }
   // Split long list text into several QR codes (Odia letters take 3 bytes each).
@@ -96,6 +115,11 @@
     return head(src.back, 'Share list', 'ତାଲିକା ପଠାନ୍ତୁ', L(t.en, t.od) + (src.famName ? ' · ' + esc(src.famName) + (src.famId ? ' (' + esc(src.famId) + ')' : '') : '')).replace(/<\/div><\/div>$/, '</div>' + A.speakBtn(src.items, src.tpl, lang) + '</div>') +
       '<div class="label pad">' + L('Language of the list', 'ତାଲିକାର ଭାଷା') + '</div><div class="chips">' +
       [['en', 'English'], ['or', 'ଓଡ଼ିଆ'], ['both', 'Both · ଦୁହେଁ']].map(([k, lbl]) => '<button class="chip ' + (lang === k ? 'on' : '') + '" ' + btnAttr(() => { A.ui.shareLang = k; render(); }) + '>' + lbl + '</button>').join('') + '</div>' +
+      '<div class="label pad">' + L('Which items', 'କେଉଁ ଜିନିଷ') + '</div>' +
+      (src.picked.length ? '<div class="chips">' +
+        '<button class="chip ' + (src.onlyPicked ? 'on' : '') + '" ' + btnAttr(() => { A.ui.sharePick = 'picked'; render(); }) + '>' + L('Ticked items only', 'କେବଳ ଟିକ୍ ଥିବା') + ' (' + src.picked.length + ')</button>' +
+        '<button class="chip ' + (!src.onlyPicked ? 'on' : '') + '" ' + btnAttr(() => { A.ui.sharePick = 'all'; render(); }) + '>' + L('All items', 'ସବୁ ଜିନିଷ') + ' (' + src.all.length + ')</button></div>'
+        : '<p class="small muted pad">' + L('All ' + src.all.length + ' items will be sent. To send only some, go back and tick the items you want.', 'ସବୁ ' + odNum(src.all.length) + 'ଟି ଜିନିଷ ଯିବ। କିଛି ମାତ୍ର ପଠାଇବାକୁ ପଛକୁ ଯାଇ ଦରକାରୀ ଜିନିଷରେ ଟିକ୍ ଦିଅନ୍ତୁ।') + '</p>') +
       '<p class="small muted pad">' + icon('key', 12) + ' ' + L('The family\'s phone number is never included. Only the name and family ID are shown.', 'ଯଜମାନଙ୍କ ଫୋନ ନମ୍ବର କେବେ ଯାଏ ନାହିଁ। କେବଳ ନାମ ଓ ID।') + '</p>' +
       '<div class="card menu">' +
       '<button ' + btnAttr(pdf) + '>' + icon('file', 20) + '<span class="grow">' + L('Send as PDF file', 'ପିଡିଏଫ୍ ଫାଇଲ ପଠାନ୍ତୁ') + '</span><span class="small muted">A4</span></button>' +
