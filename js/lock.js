@@ -88,6 +88,7 @@
   // ---- splash ----
   let splashTimer = null;
   function startSplash() {
+    sukaPreload();
     const sp = $('g-splash'); sp.classList.remove('play'); void sp.offsetWidth; sp.classList.add('play');
     show('g-splash');
     splashTimer = setTimeout(endSplash, 3600);
@@ -102,20 +103,39 @@
   // ---- Suka the parrot: parrot call, wings join in namaste, "ପ୍ରଣାମ ପୁରୋହିତ ମହାଶୟ" (once per opening, after the splash) ----
   let sukaShown = false, sukaTimers = [], sukaBlink = null, sukaAudio = null;
   function sukaFrame(n) { [...$('sk-bird').children].forEach((f) => f.classList.toggle('on', f.dataset.f === n)); }
+  function sukaPreload() {
+    if (sukaAudio || read().suka === false) return;
+    try { sukaAudio = new Audio('audio/suka-greeting.mp3'); sukaAudio.preload = 'auto'; sukaAudio.load(); } catch (e) { sukaAudio = null; }
+  }
   function startSuka() {
     sukaShown = true;
     const bird = $('sk-bird'), bub = $('sk-bub'), at = (fn, ms) => sukaTimers.push(setTimeout(fn, ms));
     bird.classList.remove('up', 'bow'); bub.classList.remove('show'); sukaFrame('open');
     show('g-suka');
     at(() => bird.classList.add('up'), 60);
-    try { sukaAudio = new Audio('audio/suka-greeting.mp3'); sukaAudio.play().catch(() => {}); } catch (e) {}
-    [100, 250, 400, 550, 700, 850].forEach((d, i) => at(() => sukaFrame(i % 2 ? 'open' : 'half'), d));
-    at(() => sukaFrame('half'), 1150);
-    at(() => { sukaFrame('pray'); bub.classList.add('show'); }, 1300);
-    at(() => { sukaFrame('closed'); bird.classList.remove('bow'); void bird.offsetWidth; bird.classList.add('bow'); }, 1650);
-    at(() => sukaFrame('pray'), 2750);
-    at(() => { sukaBlink = setInterval(() => { sukaFrame('closed'); setTimeout(() => sukaFrame('pray'), 160); }, 2000); }, 3000);
-    at(endSuka, 4400);
+    let began = false;
+    // The movements follow the sound: they start when the sound really starts, and Home waits until the voice has finished.
+    const run = (withSound) => {
+      if (began) return; began = true;
+      [100, 250, 400, 550, 700, 850].forEach((d, i) => at(() => sukaFrame(i % 2 ? 'open' : 'half'), d));
+      at(() => sukaFrame('half'), 1150);
+      at(() => { sukaFrame('pray'); bub.classList.add('show'); }, 1300);
+      at(() => { sukaFrame('closed'); bird.classList.remove('bow'); void bird.offsetWidth; bird.classList.add('bow'); }, 1650);
+      at(() => sukaFrame('pray'), 2750);
+      at(() => { sukaBlink = setInterval(() => { sukaFrame('closed'); setTimeout(() => sukaFrame('pray'), 160); }, 2000); }, 3000);
+      if (!withSound) at(endSuka, 4400);          // no sound on this phone: fixed time
+      at(endSuka, 9000);                         // safety limit
+    };
+    sukaPreload();
+    if (sukaAudio) {
+      sukaAudio.onplaying = () => run(true);
+      sukaAudio.onended = () => at(endSuka, 900);  // short pause after "ମହାଶୟ", then Home
+      sukaAudio.onerror = () => run(false);
+      try { sukaAudio.currentTime = 0; } catch (e) {}
+      const pr = sukaAudio.play();
+      if (pr && pr.catch) pr.catch(() => run(false));
+      at(() => { if (!began) { try { sukaAudio.pause(); } catch (e) {} run(false); } }, 2500); // sound too slow: go on without it
+    } else run(false);
   }
   function endSuka() {
     sukaTimers.forEach(clearTimeout); sukaTimers = []; clearInterval(sukaBlink);
