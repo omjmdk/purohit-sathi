@@ -34,6 +34,10 @@
       '<div class="g-arch"><img src="img/maa-dakhinakali.jpg" alt="Maa Dakhinakali"></div></div>' +
       '<div class="g-name"><b>Purohit Sathi</b><span class="od">ପୁରୋହିତ ସାଥୀ</span></div>' +
       '<div class="g-maker">by <strong>OMJMDKS</strong>Om Jai Maa Dakhinakali Software</div></section>' +
+      '<section class="g-scr" id="g-suka" aria-label="Suka greets you">' +
+      '<div class="sk-bub od" id="sk-bub">ପ୍ରଣାମ ପୁରୋହିତ ମହାଶୟ</div>' +
+      '<div class="sk-bird" id="sk-bird">' + ['open', 'half', 'pray', 'closed'].map((f, i) => '<img class="sk-f' + (i ? '' : ' on') + '" data-f="' + f + '" src="img/suka-' + f + '.webp" alt="' + (i ? '' : 'Suka the parrot') + '">').join('') + '</div>' +
+      '<div class="sk-skip">Tap to skip · <span class="od">ଛୁଇଁଲେ ଆଗକୁ</span></div></section>' +
       '<section class="g-scr" id="g-lock" aria-label="App lock">' +
       '<img class="g-wm" src="img/om-gold.png" alt="">' +
       '<div class="g-who"><div class="g-ring"><img src="img/maa-dakhinakali.jpg" alt="Maa Dakhinakali"></div><div class="g-app">Purohit Sathi<small class="od">ପୁରୋହିତ ସାଥୀ</small></div></div>' +
@@ -59,6 +63,7 @@
       : k === 'del' ? '<button type="button" class="ic" data-k="del" aria-label="Delete">' + DEL_SVG + '</button>'
         : '<button type="button" data-k="' + k + '">' + k + '<small>' + OD[k] + '</small></button>').join('');
     $('g-splash').addEventListener('click', endSplash);
+    $('g-suka').addEventListener('click', endSuka);
     $('g-pad').addEventListener('click', padClick);
     $('g-eye').addEventListener('click', () => eyeToggle());
     $('g-fpBtn').addEventListener('click', fingerprint);
@@ -89,7 +94,33 @@
   }
   function endSplash() {
     clearTimeout(splashTimer);
-    if (isOn() && !unlockedOnce) openLock(); else done();
+    if (read().suka !== false && !sukaShown) { startSuka(); return; }
+    afterIntro();
+  }
+  function afterIntro() { if (isOn() && !unlockedOnce) openLock(); else done(); }
+
+  // ---- Suka the parrot: parrot call, wings join in namaste, "ପ୍ରଣାମ ପୁରୋହିତ ମହାଶୟ" (once per opening, after the splash) ----
+  let sukaShown = false, sukaTimers = [], sukaBlink = null, sukaAudio = null;
+  function sukaFrame(n) { [...$('sk-bird').children].forEach((f) => f.classList.toggle('on', f.dataset.f === n)); }
+  function startSuka() {
+    sukaShown = true;
+    const bird = $('sk-bird'), bub = $('sk-bub'), at = (fn, ms) => sukaTimers.push(setTimeout(fn, ms));
+    bird.classList.remove('up', 'bow'); bub.classList.remove('show'); sukaFrame('open');
+    show('g-suka');
+    at(() => bird.classList.add('up'), 60);
+    try { sukaAudio = new Audio('audio/suka-greeting.mp3'); sukaAudio.play().catch(() => {}); } catch (e) {}
+    [100, 250, 400, 550, 700, 850].forEach((d, i) => at(() => sukaFrame(i % 2 ? 'open' : 'half'), d));
+    at(() => sukaFrame('half'), 1150);
+    at(() => { sukaFrame('pray'); bub.classList.add('show'); }, 1300);
+    at(() => { sukaFrame('closed'); bird.classList.remove('bow'); void bird.offsetWidth; bird.classList.add('bow'); }, 1650);
+    at(() => sukaFrame('pray'), 2750);
+    at(() => { sukaBlink = setInterval(() => { sukaFrame('closed'); setTimeout(() => sukaFrame('pray'), 160); }, 2000); }, 3000);
+    at(endSuka, 4400);
+  }
+  function endSuka() {
+    sukaTimers.forEach(clearTimeout); sukaTimers = []; clearInterval(sukaBlink);
+    try { if (sukaAudio) sukaAudio.pause(); } catch (e) {}
+    afterIntro();
   }
 
   // ---- lock ----
@@ -252,7 +283,8 @@
     return code;
   }
   function disable() { const s = read(); s.on = false; delete s.hash; delete s.fp; write(s); }
-  function settings() { const s = read(); return { on: isOn(), type: s.type || 'pin', fp: !!s.fp, splash: s.splash !== false }; }
+  function settings() { const s = read(); return { on: isOn(), type: s.type || 'pin', fp: !!s.fp, splash: s.splash !== false, suka: s.suka !== false }; }
+  function setSuka(on) { const s = read(); s.suka = !!on; write(s); }
   function setSplash(on) { const s = read(); s.splash = !!on; write(s); }
   function lockNow() { if (isOn()) { unlockedOnce = false; openLock(); } }
 
@@ -271,5 +303,5 @@
     startSplash();
   }
 
-  window.PS_LOCK = { start, isOn, settings, setSecret, disable, fpSupported, fpRegister, attachPattern, setSplash, lockNow, newRecovery };
+  window.PS_LOCK = { start, isOn, settings, setSecret, disable, fpSupported, fpRegister, attachPattern, setSplash, setSuka, lockNow, newRecovery };
 })();

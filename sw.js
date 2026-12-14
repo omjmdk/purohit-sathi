@@ -8,7 +8,7 @@ const FILES = [
   './js/config.js', './js/license-public-key.js', './js/common.js', './js/lists.js', './js/data.js', './js/content.js', './js/qr.js', './js/cards.js',
   './js/panji.js', './js/store.js', './js/license.js', './js/docs.js', './js/lock.js', './js/app.js', './js/more.js', './js/money.js',
   './img/maa.jpg', './img/ganesh.jpg', './img/om.png', './img/swastik.png', './img/kalash.png',
-  './img/maa-dakhinakali.jpg', './img/om-gold.png', './img/bg-puri.jpg', './img/bg-konark.jpg', './img/bg-lotus.jpg', './img/bg-havan.jpg',
+  './img/maa-dakhinakali.jpg', './img/suka-open.webp', './img/suka-half.webp', './img/suka-pray.webp', './img/suka-closed.webp', './audio/suka-greeting.mp3', './img/om-gold.png', './img/bg-puri.jpg', './img/bg-konark.jpg', './img/bg-lotus.jpg', './img/bg-havan.jpg',
   './icons/purohit-192.png', './icons/purohit-512.png', './icons/purohit-maskable-512.png'
 ];
 self.addEventListener('install', (e) => {
