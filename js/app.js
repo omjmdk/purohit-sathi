@@ -231,6 +231,49 @@
   }
   const familyOf = (b) => families().find((f) => f.id === b.familyId);
 
+  // ---- Never double-book: bookings on the same day within 3 hours of each other (or with no time) ----
+  const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+  function clashesFor(date, time, skipId) {
+    if (!date) return [];
+    const a = toMin(time);
+    return S.get().bookings.filter((x) => x.id !== skipId && x.date === date && x.status !== 'done' && x.status !== 'cancelled' &&
+      (a == null || toMin(x.time) == null || Math.abs(toMin(x.time) - a) < 180));
+  }
+  function clashText(list) {
+    return list.map((x) => tplName(x.tpl) + ' · ' + esc(x.host || '') + (x.time ? ' · ' + esc(fmtTime12(x.time)) : '')).join('<br>');
+  }
+  // ---- Add to phone calendar (reminders come from the phone's calendar, even when this app is closed) ----
+  function calTimes(b) {
+    const d = (b.date || '').replace(/-/g, ''), m = toMin(b.time);
+    if (m == null) return { allDay: true, start: d };
+    const pad = (n) => String(n).padStart(2, '0');
+    const end = m + 120;
+    return { allDay: false, start: d + 'T' + pad(Math.floor(m / 60)) + pad(m % 60) + '00', end: d + 'T' + pad(Math.floor(end / 60) % 24) + pad(end % 60) + '00' };
+  }
+  function calTitle(b) { return T(D.TEMPLATES[b.tpl] ? D.TEMPLATES[b.tpl].en : 'Puja', D.TEMPLATES[b.tpl] ? D.TEMPLATES[b.tpl].od : 'ପୂଜା') + ' – ' + (b.host || ''); }
+  function calDetails(b) { return 'Purohit Sathi booking' + (b.familyId ? ' · ' + b.familyId : '') + (b.fee ? ' · Dakshina ₹' + b.fee : '') + (b.notes ? '\n' + b.notes : ''); }
+  function googleCalUrl(b) {
+    const t = calTimes(b);
+    let dates;
+    if (t.allDay) { const n = new Date(b.date + 'T00:00:00'); n.setDate(n.getDate() + 1); dates = t.start + '/' + n.toISOString().slice(0, 10).replace(/-/g, ''); }
+    else dates = t.start + '/' + t.end;
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(calTitle(b)) + '&dates=' + dates +
+      '&ctz=Asia/Kolkata&details=' + encodeURIComponent(calDetails(b)) + (b.venue ? '&location=' + encodeURIComponent(b.venue) : '');
+  }
+  async function icsFile(b) {
+    const t = calTimes(b), e = (x) => String(x || '').replace(/[\\;,]/g, (c) => '\\' + c).replace(/\n/g, '\\n');
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//OMJMDKS//Purohit Sathi//EN', 'BEGIN:VEVENT',
+      'UID:' + b.id + '@purohit-sathi', 'DTSTAMP:' + stamp,
+      t.allDay ? 'DTSTART;VALUE=DATE:' + t.start : 'DTSTART;TZID=Asia/Kolkata:' + t.start,
+      t.allDay ? '' : 'DTEND;TZID=Asia/Kolkata:' + t.end,
+      'SUMMARY:' + e(calTitle(b)), 'DESCRIPTION:' + e(calDetails(b)), b.venue ? 'LOCATION:' + e(b.venue) : '',
+      'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(calTitle(b)) + ' tomorrow', 'END:VALARM',
+      'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(calTitle(b)) + ' in 2 hours', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].filter(Boolean);
+    await PS_DOCS.shareFile(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar' }), 'puja-' + b.date + '.ics', calTitle(b));
+  }
+
   function bookingForm(id) {
     const b = id ? S.get().bookings.find((x) => x.id === id) : null;
     const first = tplIds()[0];
@@ -245,12 +288,18 @@
         venue: fd.get('venue').trim(), guests: Number(fd.get('guests')) || 0, fee: fd.get('fee'), status: fd.get('status'), paid: fd.get('paid') === 'on', notes: fd.get('notes')
       });
       if (b && b.tpl !== o.tpl) { o.checks = {}; o.excluded = []; o.qty = {}; }
+      const cl = o.status === 'done' ? [] : clashesFor(o.date, o.time, b && b.id);
+      if (cl.length && !confirm(T('You already have a booking at this time:', 'ଏହି ସମୟରେ ଆଗରୁ ବୁକିଂ ଅଛି:') + '\n' + cl.map((x) => T(D.TEMPLATES[x.tpl] ? D.TEMPLATES[x.tpl].en : '', D.TEMPLATES[x.tpl] ? D.TEMPLATES[x.tpl].od : '') + ' · ' + (x.host || '') + (x.time ? ' · ' + fmtTime12(x.time) : '')).join('\n') + '\n\n' + T('Save anyway?', 'ତଥାପି ସେଭ୍ କରିବେ?'))) return;
       const saved = S.upsertBooking(o);
       go('booking/' + saved.id);
     });
     afterRender.push(() => {
       const f = $('#bform'); if (!f) return;
-      f.addEventListener('input', (e) => { if (e.target.name === 'hostPhone' || e.target.name === 'host') validateFamily(e.target.name === 'hostPhone'); });
+      f.addEventListener('input', (e) => { if (e.target.name === 'hostPhone' || e.target.name === 'host') validateFamily(e.target.name === 'hostPhone'); if (e.target.name === 'date' || e.target.name === 'time') clashNote(); });
+      f.addEventListener('change', (e) => { if (e.target.name === 'date' || e.target.name === 'time') clashNote(); });
+      const clashNote = () => { const cl = clashesFor(f.elements.date.value, f.elements.time.value, b && b.id), el = $('#clash-msg'); if (!el) return;
+        el.innerHTML = cl.length ? '<div class="banner warm">⚠️ <span>' + L('Another booking near this time:', 'ଏହି ସମୟ ପାଖରେ ଆଉ ଏକ ବୁକିଂ:') + '<br>' + clashText(cl) + '</span></div>' : ''; };
+      clashNote();
       validateFamily(false, true);
     });
     const opt = (val, en, od, cur) => '<option value="' + esc(val) + '"' + (cur === val ? ' selected' : '') + '>' + esc(T(en, od)) + '</option>';
@@ -258,6 +307,7 @@
       '<form id="bform" class="card form">' +
       field(L('Puja / event', 'ପୂଜା / କାର୍ଯ୍ୟ'), '<select name="tpl" id="f-tpl">' + tplIds().map((k) => opt(k, D.TEMPLATES[k].en, D.TEMPLATES[k].od, v.tpl)).join('') + '</select>') +
       '<div class="two">' + field(L('Date', 'ତାରିଖ'), '<input type="date" name="date" required value="' + esc(v.date) + '">') + field(L('Time', 'ସମୟ'), '<input type="time" name="time" value="' + esc(v.time) + '">') + '</div>' +
+      '<div id="clash-msg" role="status"></div>' +
       '<fieldset class="fam-box"><legend>' + L('Jajman (family) · required', 'ଯଜମାନ · ଆବଶ୍ୟକ') + '</legend>' +
       field(L('Family mobile', 'ଯଜମାନଙ୍କ ମୋବାଇଲ'), '<input type="tel" name="hostPhone" inputmode="tel" autocomplete="off" required placeholder="98xxxxxxxx" value="' + esc(v.hostPhone) + '">') +
       field(L('Family name', 'ଯଜମାନଙ୍କ ନାମ'), '<input name="host" required list="fam-names" placeholder="' + esc(T('e.g. Mohanty family', 'ଯେପରି ମହାନ୍ତି ପରିବାର')) + '" value="' + esc(v.host) + '">') +
@@ -304,7 +354,11 @@
       (phoneDigits ? '<a class="btn ghost" href="tel:' + esc(phoneDigits) + '">' + icon('phone', 16) + L('Call', 'କଲ୍') + '</a>' : '<span class="btn ghost disabled">' + icon('phone', 16) + L('Call', 'କଲ୍') + '</span>') +
       (phoneDigits ? '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/' + esc(waTo) + '">' + icon('chat', 16) + 'WhatsApp</a>' : '<span class="btn ghost disabled">' + icon('chat', 16) + 'WhatsApp</span>') +
       (b.venue ? '<a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.venue) + '">' + icon('pin', 16) + L('Route', 'ରାସ୍ତା') + '</a>' : '<span class="btn ghost disabled">' + icon('pin', 16) + L('Route', 'ରାସ୍ତା') + '</span>') +
-      '</div>' + (b.notes ? '<p class="small muted">' + esc(b.notes) + '</p>' : '') + '</section>' +
+      '</div>' + (b.notes ? '<p class="small muted">' + esc(b.notes) + '</p>' : '') +
+      '<div class="two gap-top"><a class="btn ghost" target="_blank" rel="noopener" href="' + esc(googleCalUrl(b)) + '">📅 ' + L('Add to Google Calendar', 'କ୍ୟାଲେଣ୍ଡରରେ ଯୋଡ଼ନ୍ତୁ') + '</a>' +
+      '<button class="btn ghost" ' + btnAttr(() => icsFile(b)) + '>🔔 ' + L('Calendar file (reminders)', 'ସ୍ମରଣ ସହ ଫାଇଲ') + '</button></div>' +
+      '</section>' +
+      ((() => { const cl = b.status === 'done' ? [] : clashesFor(b.date, b.time, b.id); return cl.length ? '<div class="banner warm">⚠️ <span><b>' + L('Two bookings at the same time', 'ଏକା ସମୟରେ ଦୁଇଟି ବୁକିଂ') + '</b><br>' + clashText(cl) + '</span></div>' : ''; })()) +
       '<div class="chips">' + [['confirmed', 'Confirmed', 'ନିଶ୍ଚିତ'], ['request', 'Request', 'ଅନୁରୋଧ'], ['done', 'Done', 'ସମ୍ପୂର୍ଣ୍ଣ']].map(([k, en, od]) => '<button class="chip ' + (b.status === k ? 'on' : '') + '" ' + setStatus(k) + '>' + L(en, od) + '</button>').join('') +
       '<button class="chip ' + (b.paid ? 'on green' : '') + '" ' + btnAttr(() => { b.paid = !b.paid; S.upsertBooking(b); render(); }) + '>' + (b.paid ? '✓ ' : '') + L('Paid', 'ଦକ୍ଷିଣା ମିଳିଲା') + '</button></div>' +
       (window.PSX_HOOKS && PSX_HOOKS.bookingMoney ? PSX_HOOKS.bookingMoney(b) : '') +
