@@ -403,3 +403,12 @@ body.big-text .qty-btn { font-size: 15px; }
 .sk-skip { position: absolute; bottom: 22px; font-size: 12px; opacity: .7; }
 @keyframes skbow { 0% { transform: none; } 35%, 60% { transform: perspective(600px) rotateX(14deg) translateY(10px) scale(.97); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sk-bird, .sk-bird.bow, .sk-f { animation: none !important; transition: none !important; } }
+
+/* Splash waits (plain maroon) until its pictures are loaded, then fades in whole */
+#g-splash.wait > * { opacity: 0; }
+#g-splash > * { transition: opacity .35s ease; }
+
+/* Festival greeting cards */
+.gcard-wrap { margin: 12px auto 90px; max-width: 520px; }
+.gcard-wrap.tall { max-width: 340px; }
+.gcard-wrap canvas { width: 100%; height: auto; display: block; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }

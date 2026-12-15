@@ -544,7 +544,7 @@
       const fd = new FormData(f);
       const lockedPhone = lic.mode === 'licensed' ? lic.phone : '';
       if (!lockedPhone && fd.get('phone').trim()) { const pr = mobileProblem(fd.get('phone')); if (pr) { toast(T(pr[0], pr[1])); return; } }
-      Object.assign(p, { nameEn: fd.get('nameEn').trim(), nameOd: fd.get('nameOd').trim(), phone: lockedPhone || cleanMobile(fd.get('phone')), upi: (fd.get('upi') || '').trim(), area: fd.get('area').trim(), cardLine: fd.get('cardLine').trim(), cardLineOd: fd.get('cardLineOd').trim(), city: fd.get('city'), ink: fd.get('ink'), header: fd.get('header') === 'on' });
+      Object.assign(p, { nameEn: fd.get('nameEn').trim(), nameOd: fd.get('nameOd').trim(), phone: lockedPhone || cleanMobile(fd.get('phone')), upi: (fd.get('upi') || '').trim(), area: fd.get('area').trim(), areaOd: (fd.get('areaOd') || '').trim(), cardLine: fd.get('cardLine').trim(), cardLineOd: fd.get('cardLineOd').trim(), city: fd.get('city'), ink: fd.get('ink'), header: fd.get('header') === 'on' });
       S.save(); toast(T('Saved', 'ସେଭ୍ ହେଲା')); render();
     });
     const licCard = lic.mode === 'licensed'
@@ -579,6 +579,7 @@
       field('Name (English)', '<input name="nameEn" autocomplete="name" value="' + esc(p.nameEn) + '">') +
       field('<span class="od">ନାମ (ଓଡ଼ିଆ)</span>', '<input name="nameOd" class="od" value="' + esc(p.nameOd) + '">') +
       '<div class="two">' + field(L('Mobile', 'ମୋବାଇଲ') + (lic.mode === 'licensed' ? ' 🔒' : ''), '<input type="tel" inputmode="tel" name="phone" id="p-phone" autocomplete="tel" placeholder="98xxxxxxxx" value="' + esc(lic.mode === 'licensed' ? lic.phone : p.phone) + '"' + (lic.mode === 'licensed' ? ' readonly title="Locked to your license"' : '') + '><span id="p-phone-msg" class="small" role="status"></span>') + field(L('Area', 'ଅଞ୍ଚଳ'), '<input name="area" value="' + esc(p.area) + '">') + '</div>' +
+      field(L('Area in Odia (for greeting cards)', 'ଓଡ଼ିଆରେ ଅଞ୍ଚଳ (ଶୁଭେଚ୍ଛା କାର୍ଡ ପାଇଁ)'), '<input name="areaOd" class="od" placeholder="ଯେପରି ନିରଞ୍ଜନପୁର, ଭୁବନେଶ୍ୱର" value="' + esc(p.areaOd || '') + '">') +
       field(L('Visiting card line (English)', 'କାର୍ଡ ଲେଖା (ଇଂରାଜୀ)'), '<input name="cardLine" value="' + esc(p.cardLine || '') + '">') +
       field(L('Visiting card line (Odia)', 'କାର୍ଡ ଲେଖା (ଓଡ଼ିଆ)'), '<input name="cardLineOd" class="od" value="' + esc(p.cardLineOd || '') + '">') +
       field(L('UPI ID for dakshina (optional)', 'ଦକ୍ଷିଣା ପାଇଁ UPI ID (ଇଚ୍ଛାଧୀନ)'), '<input name="upi" autocomplete="off" placeholder="name@bank" value="' + esc(p.upi || '') + '">') +
@@ -588,6 +589,7 @@
       '<button type="button" id="psave" class="btn primary full" data-act="' + save + '">' + L('Save', 'ସେଭ୍ କରନ୍ତୁ') + '</button></form>' +
       '<div class="menu-list card">' + [
         ['#/card', 'card', 'Visiting card', 'ଭିଜିଟିଂ କାର୍ଡ'],
+        ['#/greet', 'sun', 'Festival greeting cards', 'ପର୍ବ ଶୁଭେଚ୍ଛା କାର୍ଡ'],
         ['#/families', 'user', 'Families (jajman)', 'ଯଜମାନ ତାଲିକା'],
         ['#/accounts', 'rupee', 'Dakshina & accounts', 'ଦକ୍ଷିଣା ଓ ହିସାବ'],
         ['#/bills', 'file', 'Estimates, bills & receipts', 'ଆକଳନ, ବିଲ୍ ଓ ରସିଦ'],
@@ -721,7 +723,7 @@
   }
   const APP_FILES = ['index.html', 'client.html', 'list.html', 'js/view.js', 'js/speak.js', 'manifest.webmanifest', 'sw.js', 'css/app.css',
     'js/config.js', 'js/license-public-key.js', 'js/common.js', 'js/lists.js', 'js/data.js', 'js/content.js', 'js/qr.js', 'js/cards.js',
-    'js/panji.js', 'js/store.js', 'js/license.js', 'js/docs.js', 'js/lock.js', 'js/app.js', 'js/more.js', 'js/money.js'];
+    'js/panji.js', 'js/store.js', 'js/license.js', 'js/docs.js', 'js/lock.js', 'js/app.js', 'js/more.js', 'js/money.js', 'js/greet.js'];
   async function applyUpdate() {
     toast(T('Updating…', 'ଅପଡେଟ୍ ହେଉଛି…'));
     try { sessionStorage.setItem('ps.updateTo', upd.available || ''); } catch (e) {}
