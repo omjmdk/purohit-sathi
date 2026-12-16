@@ -4,8 +4,9 @@ self.PS_CONFIG = {
   appNameOd: 'ପୁରୋହିତ ସାଥୀ',
   // When you publish an update on GitHub, raise this number AND the ?v= numbers in index.html (e.g. 1.3.0 -> 1.4.0)
   // and write what changed below. Phones see "Update available" and then "What's new".
-  version: '1.6.0',
+  version: '1.6.1',
   whatsNewEn: [
+    '🎁 Pavitra Dhanu Sankranti offer: OMJMDKS gives 30 extra free days — your free trial is now 60 days (for everyone who started by 31 January 2027). Your new end date is on the Home screen',
     'New: Festival greeting cards in Odia — choose a festival from the Panji, a design (Maa Dakhinakali, Sri Ganesh or Suka) and WhatsApp chat or Status size. Your photo, name and mobile go on every card (Profile → Festival greeting cards)',
     'Fixed: in long lists the note and UPI QR no longer cover the items; the last row no longer hides behind the "Get the app" QR',
     'Join button: tell OMJMDKS you use the app with one WhatsApp message (optional) · 👁 Show/Hide button when typing your App lock PIN',
@@ -22,6 +23,7 @@ self.PS_CONFIG = {
     'Dakshina & accounts, estimates, bills & receipts, Barshika reminders, backup to WhatsApp/Drive, feedback & referral'
   ],
   whatsNewOd: [
+    '🎁 ପବିତ୍ର ଧନୁ ସଙ୍କ୍ରାନ୍ତି ଉପହାର: OMJMDKS ପକ୍ଷରୁ ଆଉ ୩୦ ଦିନ ମାଗଣା — ଆପଣଙ୍କ ମାଗଣା ପରୀକ୍ଷା ଏବେ ୬୦ ଦିନ (୩୧ ଜାନୁଆରୀ ୨୦୨୭ ସୁଦ୍ଧା ଆରମ୍ଭ କରିଥିବା ସମସ୍ତଙ୍କ ପାଇଁ)। ନୂଆ ଶେଷ ତାରିଖ ହୋମ୍ ପୃଷ୍ଠାରେ ଅଛି',
     'ନୂଆ: ଓଡ଼ିଆ ପର୍ବ ଶୁଭେଚ୍ଛା କାର୍ଡ — ପାଞ୍ଜିରୁ ପର୍ବ, ଡିଜାଇନ (ମା\' ଦକ୍ଷିଣାକାଳୀ, ଶ୍ରୀଗଣେଶ ବା ଶୁକ) ଓ ହ୍ୱାଟସଆପ ଚାଟ ବା ଷ୍ଟାଟସ ଆକାର ବାଛନ୍ତୁ। ପ୍ରତି କାର୍ଡରେ ଆପଣଙ୍କ ଫଟୋ, ନାମ ଓ ମୋବାଇଲ (ପ୍ରୋଫାଇଲ → ପର୍ବ ଶୁଭେଚ୍ଛା କାର୍ଡ)',
     'ସଂଶୋଧନ: ଲମ୍ବା ତାଲିକାରେ ସୂଚନା ଓ UPI QR ଆଉ ଜିନିଷ ଉପରେ ପଡ଼େ ନାହିଁ; ଶେଷ ଧାଡ଼ି "Get the app" QR ପଛରେ ଲୁଚେ ନାହିଁ',
     'ଯୋଗ ଦିଅନ୍ତୁ ବଟନ: ଗୋଟିଏ ହ୍ୱାଟସଆପ ମେସେଜରେ OMJMDKS କୁ ଜଣାନ୍ତୁ (ଇଚ୍ଛାଧୀନ) · ଆପ୍ ଲକ୍ PIN ଲେଖିବା ବେଳେ 👁 ଦେଖାନ୍ତୁ/ଲୁଚାନ୍ତୁ ବଟନ',
@@ -40,6 +42,8 @@ self.PS_CONFIG = {
 
   // Free trial length in days, counted from the first time the app is opened on a phone.
   trialDays: 30,
+  // Pavitra Dhanu Sankranti offer: anyone whose trial started on or before this date gets extra free days.
+  trialOffer: { until: '2027-01-31', extraDays: 30 },
 
   // Who sells / issues license keys (shown on the activation screen).
   // Put your own WhatsApp number with country code, digits only, e.g. '919876543210'.

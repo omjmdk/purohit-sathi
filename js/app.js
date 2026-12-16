@@ -122,7 +122,11 @@
       if (yy === y && mm === m && day <= dd) return;
       ev[day].filter((e) => e[2] === 'fest').forEach((e) => upcoming.push([yy, mm, day, e]));
     }));
-    const trialBanner = lic.mode === 'trial' ? '<a class="banner" href="#/activate">' + icon('key', 18) + '<span>' + L('Free trial', 'ମାଗଣା ପରୀକ୍ଷା') + ': ' + lic.trial.daysLeft + ' ' + L('days left. Tap to enter license key.', 'ଦିନ ବାକି। ଲାଇସେନ୍ସ କି ଦିଅନ୍ତୁ।') + '</span></a>' : '';
+    const tEnd = lic.trial && lic.trial.end ? lic.trial.end : null;
+    const tEnEnd = tEnd ? tEnd.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][tEnd.getMonth()] + ' ' + tEnd.getFullYear() : '';
+    const tOdEnd = tEnd ? odNum(tEnd.getDate()) + ' ' + ['ଜାନୁଆରୀ','ଫେବୃଆରୀ','ମାର୍ଚ୍ଚ','ଅପ୍ରେଲ','ମେ','ଜୁନ','ଜୁଲାଇ','ଅଗଷ୍ଟ','ସେପ୍ଟେମ୍ବର','ଅକ୍ଟୋବର','ନଭେମ୍ବର','ଡିସେମ୍ବର'][tEnd.getMonth()] + ' ' + odNum(tEnd.getFullYear()) : '';
+    const giftLine = lic.mode === 'trial' && lic.trial.offer ? '<div class="banner gift">🎁<span>' + L('Pavitra Dhanu Sankranti gift: OMJMDKS has given you 30 extra free days. Free trial till ' + tEnEnd + '.', 'ପବିତ୍ର ଧନୁ ସଙ୍କ୍ରାନ୍ତି ଉପହାର: OMJMDKS ପକ୍ଷରୁ ଆପଣଙ୍କୁ ଆଉ ୩୦ ଦିନ ମାଗଣା। ମାଗଣା ପରୀକ୍ଷା ' + tOdEnd + ' ପର୍ଯ୍ୟନ୍ତ।') + '</span></div>' : '';
+    const trialBanner = lic.mode === 'trial' ? giftLine + '<a class="banner" href="#/activate">' + icon('key', 18) + '<span>' + L('Free trial', 'ମାଗଣା ପରୀକ୍ଷା') + ': ' + lic.trial.daysLeft + ' ' + L('days left. Tap to enter license key.', 'ଦିନ ବାକି। ଲାଇସେନ୍ସ କି ଦିଅନ୍ତୁ।') + '</span></a>' : '';
     const setup = !profile().nameEn || !profile().phone ? '<a class="banner warm" href="#/profile">' + icon('user', 18) + '<span>' + L('Add your name and mobile number — they appear on every list you share.', 'ଆପଣଙ୍କ ନାମ ଓ ମୋବାଇଲ ନମ୍ବର ଦିଅନ୍ତୁ।') + '</span></a>' : '';
     const updBanner = upd.available ? '<div class="banner update">' + icon('sun', 18) + '<span class="grow">' + L('New version ' + upd.available + ' is ready', 'ନୂଆ ସଂସ୍କରଣ ' + upd.available + ' ପ୍ରସ୍ତୁତ') + '</span><button class="btn primary small-btn" ' + btnAttr(applyUpdate) + '>' + L('Update', 'ଅପଡେଟ୍') + '</button></div>' : '';
     const news = upd.whatsNew ? '<section class="card whats-new"><div class="row-between"><h2 class="mt0">' + L("What's new in v" + PS_CONFIG.version, 'ନୂଆ କଣ ଅଛି · v' + PS_CONFIG.version) + '</h2><button class="icon-btn sm" aria-label="Close" ' + btnAttr(() => { upd.whatsNew = false; render(); }) + '>' + icon('x', 16) + '</button></div><ul>' +

@@ -83,10 +83,14 @@
     let clockBack = false;
     if (s.maxSeen && now < s.maxSeen - DAY) clockBack = true;
     if (!s.maxSeen || now > s.maxSeen) { s.maxSeen = now; writeStore(s); }
-    const days = (window.PS_CONFIG && PS_CONFIG.trialDays) || 15;
+    let days = (window.PS_CONFIG && PS_CONFIG.trialDays) || 15;
+    const off = window.PS_CONFIG && PS_CONFIG.trialOffer;
+    let offer = false;
+    // Offer counts by the date the trial started (end of that day, India time).
+    if (off && off.until && off.extraDays && s.trialStart <= Date.parse(off.until + 'T23:59:59+05:30')) { days += off.extraDays; offer = true; }
     const used = Math.floor((Math.max(now, s.maxSeen) - s.trialStart) / DAY);
     const left = clockBack ? 0 : Math.max(0, days - used);
-    return { start: new Date(s.trialStart), daysLeft: left, total: days, clockBack };
+    return { start: new Date(s.trialStart), daysLeft: left, total: days, clockBack, offer, end: new Date(s.trialStart + days * DAY) };
   }
 
   // Returns { mode: 'licensed' | 'trial' | 'expired', ... }

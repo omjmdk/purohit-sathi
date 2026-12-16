@@ -78,6 +78,7 @@ h2 { font-size: 17px; margin: 0; }
 
 .banner { display: flex; gap: 10px; align-items: center; background: var(--saffron-bg); color: #5A2A06; border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; font-size: 13px; font-weight: 600; }
 .banner.warm { background: #FFF4E5; }
+.banner.gift { background: linear-gradient(90deg,#FFF1C9,#FFE3B0); border: 1px solid #E8B04A; color: #6B1E0A; font-size: 14px; }
 .hero + .card, .banner + .hero { margin-top: 0; }
 
 .row-card { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; color: var(--ink); margin: 8px 0; }
