@@ -266,7 +266,7 @@
         let q = qty(n, unit), edited = false, master = false;
         if (defs[key] != null && defs[key] !== '') { q = textQty(defs[key]); master = true; }
         if (edits[key] != null && edits[key] !== '') { q = textQty(edits[key]); edited = true; }
-        out.push({ section: sec, key, en: item[0], od: item[1], qEn: q.en, qOd: q.od, edited, master, blank: !q.en, unsure: !!r[4] });
+        out.push({ section: sec, key, code: r[0], en: item[0], od: item[1], qEn: q.en, qOd: q.od, edited, master, blank: !q.en, unsure: !!r[4] });
       });
     });
     (opts.extras || []).forEach((x, i) => {

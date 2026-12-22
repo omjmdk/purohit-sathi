@@ -4,8 +4,14 @@ self.PS_CONFIG = {
   appNameOd: 'ପୁରୋହିତ ସାଥୀ',
   // When you publish an update on GitHub, raise this number AND the ?v= numbers in index.html (e.g. 1.3.0 -> 1.4.0)
   // and write what changed below. Phones see "Update available" and then "What's new".
-  version: '1.7.0',
+  version: '1.8.0',
   whatsNewEn: [
+    'Sankalpa sheet: open any booking → "Sankalpa sheet" for that day\'s month, paksha, tithi, nakshatra, samvat with the family\'s gotra and members',
+    'Family details: add gotra and family members with rashi and nakshatra (Profile → Families)',
+    'Muhurta helper: good days for marriage, griha pravesh, upanayana, namakarana and vehicle (Panji → Muhurta helper)',
+    'Combined list: add up the items of several bookings into one list for the market (Lists → Combined list)',
+    'Safer data: the backup now also keeps your license and settings, shows what is inside before restoring, and checks the file is not damaged; the phone keeps automatic daily copies (Backup & restore)',
+    'Privacy: family mobile numbers stay hidden until you tap them',
     'Festival greeting cards now have beautiful festival pictures — Lord Jagannath, Surya Dev, Maa Saraswati, Lord Shiva, Maa Dakhinakali and more for 22 festivals. The whole picture shows with your name, photo and number. Maha Shivaratri and Suna Besha are added to the Panji',
     '🎁 Pavitra Dhanu Sankranti offer: OMJMDKS gives 30 extra free days — your free trial is now 60 days (for everyone who started by 31 January 2027). Your new end date is on the Home screen',
     'New: Festival greeting cards in Odia — choose a festival from the Panji, a design (Maa Dakhinakali, Sri Ganesh or Suka) and WhatsApp chat or Status size. Your photo, name and mobile go on every card (Profile → Festival greeting cards)',
@@ -24,6 +30,12 @@ self.PS_CONFIG = {
     'Dakshina & accounts, estimates, bills & receipts, Barshika reminders, backup to WhatsApp/Drive, feedback & referral'
   ],
   whatsNewOd: [
+    'ସଙ୍କଳ୍ପ ପତ୍ର: ଯେକୌଣସି ବୁକିଂ ଖୋଲି "ସଙ୍କଳ୍ପ ପତ୍ର" — ସେଦିନର ମାସ, ପକ୍ଷ, ତିଥି, ନକ୍ଷତ୍ର, ସମ୍ବତ ସହ ପରିବାରର ଗୋତ୍ର ଓ ସଦସ୍ୟ',
+    'ପରିବାର ବିବରଣୀ: ଗୋତ୍ର ଓ ପରିବାର ସଦସ୍ୟଙ୍କ ରାଶି, ନକ୍ଷତ୍ର ଯୋଡ଼ନ୍ତୁ (ପ୍ରୋଫାଇଲ → ଯଜମାନ ତାଲିକା)',
+    'ଶୁଭ ମୁହୂର୍ତ୍ତ ସହାୟକ: ବିବାହ, ଗୃହପ୍ରବେଶ, ଉପନୟନ, ନାମକରଣ ଓ ଗାଡ଼ି ପାଇଁ ଶୁଭ ଦିନ (ପାଞ୍ଜି → ଶୁଭ ମୁହୂର୍ତ୍ତ)',
+    'ମିଳିତ ତାଲିକା: ଅନେକ ବୁକିଂର ସାମଗ୍ରୀ ଯୋଗ କରି ବଜାର ପାଇଁ ଗୋଟିଏ ତାଲିକା (ତାଲିକା → ମିଳିତ ତାଲିକା)',
+    'ସୁରକ୍ଷିତ ତଥ୍ୟ: ବ୍ୟାକଅପରେ ଲାଇସେନ୍ସ ଓ ସେଟିଂସ ମଧ୍ୟ ରହେ, ଫେରାଇବା ପୂର୍ବରୁ ଭିତରେ କ\'ଣ ଅଛି ଦେଖାଏ ଓ ଫାଇଲ ଖରାପ କି ନାହିଁ ଯାଞ୍ଚ କରେ; ଫୋନ ପ୍ରତିଦିନ ସ୍ୱୟଂଚାଳିତ ନକଲ ରଖେ',
+    'ଗୋପନୀୟତା: ଯଜମାନଙ୍କ ମୋବାଇଲ ନମ୍ବର ଛୁଇଁଲେ ହିଁ ଦେଖାଯାଏ',
     'ପର୍ବ ଶୁଭେଚ୍ଛା କାର୍ଡରେ ଏବେ ସୁନ୍ଦର ପର୍ବ ଛବି — ମହାପ୍ରଭୁ ଜଗନ୍ନାଥ, ସୂର୍ଯ୍ୟଦେବ, ମା\' ସରସ୍ୱତୀ, ମହାଦେବ, ମା\' ଦକ୍ଷିଣାକାଳୀ ଆଦି ୨୨ଟି ପର୍ବ ପାଇଁ। ସମ୍ପୂର୍ଣ୍ଣ ଛବି ସହ ଆପଣଙ୍କ ନାମ, ଫଟୋ ଓ ନମ୍ବର। ପାଞ୍ଜିରେ ମହାଶିବରାତ୍ରି ଓ ସୁନା ବେଶ ଯୋଡ଼ାଗଲା',
     '🎁 ପବିତ୍ର ଧନୁ ସଙ୍କ୍ରାନ୍ତି ଉପହାର: OMJMDKS ପକ୍ଷରୁ ଆଉ ୩୦ ଦିନ ମାଗଣା — ଆପଣଙ୍କ ମାଗଣା ପରୀକ୍ଷା ଏବେ ୬୦ ଦିନ (୩୧ ଜାନୁଆରୀ ୨୦୨୭ ସୁଦ୍ଧା ଆରମ୍ଭ କରିଥିବା ସମସ୍ତଙ୍କ ପାଇଁ)। ନୂଆ ଶେଷ ତାରିଖ ହୋମ୍ ପୃଷ୍ଠାରେ ଅଛି',
     'ନୂଆ: ଓଡ଼ିଆ ପର୍ବ ଶୁଭେଚ୍ଛା କାର୍ଡ — ପାଞ୍ଜିରୁ ପର୍ବ, ଡିଜାଇନ (ମା\' ଦକ୍ଷିଣାକାଳୀ, ଶ୍ରୀଗଣେଶ ବା ଶୁକ) ଓ ହ୍ୱାଟସଆପ ଚାଟ ବା ଷ୍ଟାଟସ ଆକାର ବାଛନ୍ତୁ। ପ୍ରତି କାର୍ଡରେ ଆପଣଙ୍କ ଫଟୋ, ନାମ ଓ ମୋବାଇଲ (ପ୍ରୋଫାଇଲ → ପର୍ବ ଶୁଭେଚ୍ଛା କାର୍ଡ)',

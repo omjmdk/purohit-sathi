@@ -96,7 +96,7 @@
       '<div class="top-right">' + badge + '<div class="lang-switch" role="group" aria-label="Language">' +
       [['en', 'EN'], ['or', 'ଓଡ଼ିଆ'], ['both', 'EN+ଓ']].map(([k, lbl]) => '<button class="' + (lang === k ? 'on' : '') + '" ' + btnAttr(() => { S.get().lang = k; S.save(); render(); }) + '>' + lbl + '</button>').join('') + '</div></div>';
     const tabs = [['home', 'home', 'Home', 'ଘର'], ['bookings', 'cal', 'Bookings', 'ବୁକିଂ'], ['lists', 'list', 'Lists', 'ତାଲିକା'], ['panji', 'moon', 'Panji', 'ପାଞ୍ଜି'], ['profile', 'user', 'Profile', 'ମୁଁ']];
-    const tabOf = { booking: 'bookings', list: 'lists', share: 'lists', activate: 'profile', card: 'profile', about: 'profile', lock: 'profile', terms: 'profile', backup: 'profile', install: 'profile', help: 'profile', families: 'bookings', family: 'bookings', accounts: 'home', bill: 'bookings', bills: 'profile', rates: 'profile', reminders: 'profile', settings: 'profile' };
+    const tabOf = { booking: 'bookings', list: 'lists', share: 'lists', activate: 'profile', card: 'profile', about: 'profile', lock: 'profile', terms: 'profile', backup: 'profile', install: 'profile', help: 'profile', families: 'bookings', family: 'bookings', accounts: 'home', bill: 'bookings', bills: 'profile', rates: 'profile', reminders: 'profile', settings: 'profile', sankalpa: 'bookings', muhurta: 'panji', combined: 'lists' };
     const cur = tabOf[r] || r;
     $('#nav').innerHTML = tabs.map(([k, ic, en, od]) => '<a href="#/' + k + '" class="' + (cur === k ? 'on' : '') + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + icon(ic, 22) + '<span>' + L(en, od, 'stack') + '</span></a>').join('');
   }
@@ -210,6 +210,13 @@
     if (/^(\d)\1{9}$/.test(d) || '01234567890123456789'.includes(d) || '98765432109876543210'.includes(d)) return ['This does not look like a real number', 'ଏହା ଠିକ୍ ନମ୍ବର ପରି ଲାଗୁନାହିଁ'];
     return null;
   }
+  // Yodha 7 (privacy shield): family numbers show as 98XXX XX210 until the purohit taps to see them.
+  const maskedPhone = (ph) => {
+    const d = String(ph || '');
+    if (d.length < 6) return '<span>' + esc(d) + '</span>';
+    const masked = d.slice(0, 2) + 'XXX XX' + d.slice(-3);
+    return '<button type="button" class="masked-ph" ' + btnAttr((e) => { const el = e.target.closest('.masked-ph'); el.textContent = d.replace(/^(\d{5})(\d{5})$/, '$1 $2'); el.classList.add('open'); }) + '>' + esc(masked) + ' <span class="small muted">· ' + L('tap to see', 'ଦେଖିବାକୁ ଛୁଅଁନ୍ତୁ') + '</span></button>';
+  };
   const families = () => { const d = S.get(); d.families = d.families || []; return d.families; };
   const familyByPhone = (ph) => families().find((f) => f.phone === cleanMobile(ph) || f.alt === cleanMobile(ph));
   function saveFamily(name, phone) {
@@ -361,6 +368,7 @@
       '</div>' + (b.notes ? '<p class="small muted">' + esc(b.notes) + '</p>' : '') +
       '<div class="two gap-top"><a class="btn ghost" target="_blank" rel="noopener" href="' + esc(googleCalUrl(b)) + '">📅 ' + L('Add to Google Calendar', 'କ୍ୟାଲେଣ୍ଡରରେ ଯୋଡ଼ନ୍ତୁ') + '</a>' +
       '<button class="btn ghost" ' + btnAttr(() => icsFile(b)) + '>🔔 ' + L('Calendar file (reminders)', 'ସ୍ମରଣ ସହ ଫାଇଲ') + '</button></div>' +
+      '<a class="btn ghost full gap-top" href="#/sankalpa/' + encodeURIComponent(b.id) + '">🕉 ' + L('Sankalpa sheet (gotra, tithi, nakshatra)', 'ସଙ୍କଳ୍ପ ପତ୍ର (ଗୋତ୍ର, ତିଥି, ନକ୍ଷତ୍ର)') + '</a>' +
       '</section>' +
       ((() => { const cl = b.status === 'done' ? [] : clashesFor(b.date, b.time, b.id); return cl.length ? '<div class="banner warm">⚠️ <span><b>' + L('Two bookings at the same time', 'ଏକା ସମୟରେ ଦୁଇଟି ବୁକିଂ') + '</b><br>' + clashText(cl) + '</span></div>' : ''; })()) +
       '<div class="chips">' + [['confirmed', 'Confirmed', 'ନିଶ୍ଚିତ'], ['request', 'Request', 'ଅନୁରୋଧ'], ['done', 'Done', 'ସମ୍ପୂର୍ଣ୍ଣ']].map(([k, en, od]) => '<button class="chip ' + (b.status === k ? 'on' : '') + '" ' + setStatus(k) + '>' + L(en, od) + '</button>').join('') +
@@ -464,7 +472,8 @@
       return '<a class="row-card" href="#/list/' + k + '"><div class="grow"><div class="title">' + L(t.en, t.od) + '</div>' + (t.own ? '' : '<div class="small muted">' + L('Sample list — edit to your practice', 'ନମୁନା ତାଲିକା') + '</div>') + '</div><span class="badge">' + n + ' ' + L('items', 'ଟି') + '</span></a>';
     };
     const own = tplIds().filter((k) => D.TEMPLATES[k].own), other = tplIds().filter((k) => !D.TEMPLATES[k].own);
-    return '<div class="page-head"><h1>' + L('Puja lists', 'ପୂଜା ତାଲିକା') + '</h1></div><p class="small muted pad">' + L('Open a list to tick items, change quantities or share it.', 'ତାଲିକା ଖୋଲି ଟିକ୍ କରନ୍ତୁ, ପରିମାଣ ବଦଳାନ୍ତୁ କିମ୍ବା ପଠାନ୍ତୁ।') + '</p>' +
+    return '<div class="page-head"><h1>' + L('Puja lists', 'ପୂଜା ତାଲିକା') + '</h1></div>' +
+      '<a class="banner notice" href="#/combined">' + icon('list', 18) + '<span class="grow"><b>' + L('Combined list for many pujas', 'ଅନେକ ପୂଜାର ମିଳିତ ତାଲିକା') + '</b><br><span class="small">' + L('Add up the items of your coming bookings for one market trip', 'ଆଗାମୀ ବୁକିଂର ସାମଗ୍ରୀ ଯୋଗ କରି ଗୋଟିଏ ତାଲିକା') + ' →</span></span></a>' + '<p class="small muted pad">' + L('Open a list to tick items, change quantities or share it.', 'ତାଲିକା ଖୋଲି ଟିକ୍ କରନ୍ତୁ, ପରିମାଣ ବଦଳାନ୍ତୁ କିମ୍ବା ପଠାନ୍ତୁ।') + '</p>' +
       '<div class="label pad">' + L('Puja & event lists', 'ପୂଜା ଓ କାର୍ଯ୍ୟ ତାଲିକା') + '</div>' + own.map(row).join('') +
       (other.length ? '<div class="label pad gap-top">' + L('More sample lists', 'ଅନ୍ୟ ନମୁନା ତାଲିକା') + '</div>' + other.map(row).join('') : '');
   }
@@ -518,7 +527,8 @@
     let yearOpts = '';
     for (let yy = PANJI_MIN; yy <= PANJI_MAX; yy++) yearOpts += '<option' + (yy === y ? ' selected' : '') + '>' + yy + '</option>';
     const monthList = Object.keys(events).map(Number).sort((a, b) => a - b).flatMap((d) => events[d].filter((e) => e[2] !== 'moon').map((e) => [d, e]));
-    return '<div class="page-head"><div class="grow"><h1>' + L('Panji', 'ପାଞ୍ଜି') + '</h1><div class="small muted">' + monthNames[m - 1] + ' ' + y + ' · ' + months + '</div></div>' +
+    return '<a class="banner notice" href="#/muhurta">🪔 <span class="grow"><b>' + L('Muhurta helper', 'ଶୁଭ ମୁହୂର୍ତ୍ତ ସହାୟକ') + '</b><br><span class="small">' + L('Good days for marriage, griha pravesh, upanayana, namakarana, vehicle', 'ବିବାହ, ଗୃହପ୍ରବେଶ, ଉପନୟନ, ନାମକରଣ, ଗାଡ଼ି ପାଇଁ ଶୁଭ ଦିନ') + ' →</span></span></a>' +
+      '<div class="page-head"><div class="grow"><h1>' + L('Panji', 'ପାଞ୍ଜି') + '</h1><div class="small muted">' + monthNames[m - 1] + ' ' + y + ' · ' + months + '</div></div>' +
       '<button class="icon-btn round" aria-label="Previous month" ' + shift(-1) + '>' + icon('back', 18) + '</button><button class="icon-btn round flip" aria-label="Next month" ' + shift(1) + '>' + icon('back', 18) + '</button></div>' +
       '<div class="pj-jump"><select id="pj-m" aria-label="Month" data-ch="' + jump + '">' + monthNames.map((n, i) => '<option value="' + (i + 1) + '"' + (i + 1 === m ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
       '<select id="pj-y" aria-label="Year" data-ch="' + jump + '">' + yearOpts + '</select>' +
@@ -595,6 +605,8 @@
         ['#/card', 'card', 'Visiting card', 'ଭିଜିଟିଂ କାର୍ଡ'],
         ['#/greet', 'sun', 'Festival greeting cards', 'ପର୍ବ ଶୁଭେଚ୍ଛା କାର୍ଡ'],
         ['#/families', 'user', 'Families (jajman)', 'ଯଜମାନ ତାଲିକା'],
+        ['#/muhurta', 'moon', 'Muhurta helper (good days)', 'ଶୁଭ ମୁହୂର୍ତ୍ତ ସହାୟକ'],
+        ['#/combined', 'list', 'Combined list for many pujas', 'ଅନେକ ପୂଜାର ମିଳିତ ତାଲିକା'],
         ['#/accounts', 'rupee', 'Dakshina & accounts', 'ଦକ୍ଷିଣା ଓ ହିସାବ'],
         ['#/bills', 'file', 'Estimates, bills & receipts', 'ଆକଳନ, ବିଲ୍ ଓ ରସିଦ'],
         ['#/reminders', 'bell', 'Barshika / Shraddha reminders', 'ବର୍ଷିକିଆ / ଶ୍ରାଦ୍ଧ ସ୍ମରଣ'],
@@ -769,7 +781,7 @@
     // Redraw only when something changed, so a half-filled form is never wiped.
     if (manual || upd.available !== before) render();
   }
-  const APP_FILES = ['index.html', 'client.html', 'list.html', 'js/view.js', 'js/speak.js', 'manifest.webmanifest', 'sw.js', 'css/app.css',
+  const APP_FILES = ['js/extra.js', 'index.html', 'client.html', 'list.html', 'js/view.js', 'js/speak.js', 'manifest.webmanifest', 'sw.js', 'css/app.css',
     'js/config.js', 'js/license-public-key.js', 'js/common.js', 'js/lists.js', 'js/data.js', 'js/content.js', 'js/qr.js', 'js/cards.js',
     'js/panji.js', 'js/store.js', 'js/license.js', 'js/docs.js', 'js/lock.js', 'js/app.js', 'js/more.js', 'js/money.js', 'js/greet.js'];
   async function applyUpdate() {
@@ -831,7 +843,7 @@
   if (window.PS_SPEAK) PS_SPEAK.onChange((on) => document.querySelectorAll('.spk-btn').forEach((b) => { b.classList.toggle('live', on); b.setAttribute('aria-pressed', on); }));
 
   // Shared helpers for the other screens (js/more.js)
-  window.PSA = { $, icon, act, btnAttr, field, toast, render: () => render(), go, todayIso, profile, priestName, tplName, tplIds, listFor, myDefaults,
+  window.PSA = { maskedPhone, $, icon, act, btnAttr, field, toast, render: () => render(), go, todayIso, profile, priestName, tplName, tplIds, listFor, myDefaults,
     families, familyByPhone, saveFamily, speakBtn, cleanMobile, mobileProblem, familyOf, appBase, afterRender, ui, getLic: () => lic, verNum, bookingRow, tplState };
 
   async function start() {

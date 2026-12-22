@@ -145,7 +145,7 @@
     return {
       date: [y, m, d], weekday: WEEKDAY[wd], wd,
       tithiNum: t + 1, tithi: TITHI[nameIdx], paksha: isShukla ? ['Shukla', 'ଶୁକ୍ଳ'] : ['Krishna', 'କୃଷ୍ଣ'],
-      tithiEnds: tEnd, nakshatra: NAK[n], nakEnds: nEnd,
+      tithiEnds: tEnd, nakshatra: NAK[n], nakIdx: n, nakEnds: nEnd,
       month: MONTH[sign], monthIdx: sign,
       sunrise: rise, sunset: set,
       rahu: [rise + part * rk, rise + part * (rk + 1)],
@@ -246,6 +246,6 @@
     return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()];
   }
 
-  if (typeof window !== 'undefined') window.PS_PANJI = { day, fmtTime, fmtTimeOd, CITIES, WEEKDAY, MONTH, monthEvents, lunarMonthAt };
+  if (typeof window !== 'undefined') window.PS_PANJI = { day, fmtTime, fmtTimeOd, CITIES, WEEKDAY, MONTH, NAK, TITHI, monthEvents, lunarMonthAt };
   if (typeof module !== 'undefined') module.exports = { day, fmtTime, fmtTimeOd, CITIES, monthEvents, lunarMonthAt, MONTH };
 })();

@@ -167,32 +167,60 @@
   function afterSearch() {
     A.afterRender.push(() => { const el = $('#famq'); if (!el) return; el.addEventListener('input', () => { A.ui.famQ = el.value; const pos = el.selectionStart; render(); const n = $('#famq'); n.focus(); n.setSelectionRange(pos, pos); }); });
   }
+  const RASHI = [['Mesha', 'ମେଷ'], ['Brusha', 'ବୃଷ'], ['Mithuna', 'ମିଥୁନ'], ['Karkata', 'କର୍କଟ'], ['Simha', 'ସିଂହ'], ['Kanya', 'କନ୍ୟା'],
+    ['Tula', 'ତୁଳା'], ['Brushchika', 'ବୃଶ୍ଚିକ'], ['Dhanu', 'ଧନୁ'], ['Makara', 'ମକର'], ['Kumbha', 'କୁମ୍ଭ'], ['Meena', 'ମୀନ']];
+  const opts = (list, sel) => '<option value="">—</option>' + list.map((x, i) => '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + esc(x[1]) + ' · ' + esc(x[0]) + '</option>').join('');
+  // Family members: kept in a draft while editing, so adding a row never loses what was typed.
+  function readMembers() {
+    return [...document.querySelectorAll('.fm-mem')].map((r) => ({
+      name: r.querySelector('[data-f=name]').value.trim(), rel: r.querySelector('[data-f=rel]').value.trim(),
+      rashi: r.querySelector('[data-f=rashi]').value, nak: r.querySelector('[data-f=nak]').value
+    }));
+  }
   X.family = function (parts) {
     const f = A.families().find((x) => x.id === parts[1]);
     if (!f) return '<div class="empty">Not found</div>';
     const bs = S.get().bookings.filter((b) => b.familyId === f.id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const dr = A.ui.famDraft && A.ui.famDraft.id === f.id ? A.ui.famDraft : (A.ui.famDraft = { id: f.id, members: JSON.parse(JSON.stringify(f.members || [])) });
+    const keepTyped = () => { dr.members = readMembers(); dr.gotra = $('#fm-gotra').value; dr.name = $('#fm-name').value; dr.alt = $('#fm-alt').value; dr.addr = $('#fm-addr').value; dr.notes = $('#fm-notes').value; };
+    const v = (k, base) => (dr[k] != null ? dr[k] : base || '');
     const saveF = act(() => {
       const nm = $('#fm-name').value.trim(), alt = A.cleanMobile($('#fm-alt').value);
       if (!nm) { toast(T('Enter a name', 'ନାମ ଦିଅନ୍ତୁ')); return; }
       if (alt && A.mobileProblem(alt)) { const pr = A.mobileProblem(alt); toast(T(pr[0], pr[1])); return; }
       f.name = nm; f.alt = alt; f.address = $('#fm-addr').value.trim(); f.notes = $('#fm-notes').value;
+      f.gotra = $('#fm-gotra').value.trim();
+      f.members = readMembers().filter((m) => m.name);
       S.get().bookings.forEach((b) => { if (b.familyId === f.id) b.host = nm; });
+      A.ui.famDraft = null;
       S.save(); toast(T('Saved', 'ସେଭ୍ ହେଲା')); render();
     });
+    const NAK = PS_PANJI.NAK;
+    const mem = dr.members.length ? dr.members : [];
     return head('#/families', f.name, f.name, esc(f.id)) +
       '<section class="card"><div class="grid3">' +
       '<a class="btn ghost" href="tel:' + esc(f.phone) + '">' + icon('phone', 16) + L('Call', 'କଲ୍') + '</a>' +
       '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/91' + esc(f.phone) + '">' + icon('chat', 16) + 'WhatsApp</a>' +
       '<a class="btn ghost" href="#/booking/new">' + icon('plus', 16) + L('Booking', 'ବୁକିଂ') + '</a></div></section>' +
       '<form class="card form">' +
-      field(L('Family name', 'ଯଜମାନଙ୍କ ନାମ'), '<input id="fm-name" value="' + esc(f.name) + '">') +
-      field(L('Mobile (main)', 'ମୋବାଇଲ'), '<input value="' + esc(f.phone) + '" readonly>') +
-      field(L('Other mobile (optional)', 'ଅନ୍ୟ ମୋବାଇଲ'), '<input id="fm-alt" type="tel" value="' + esc(f.alt || '') + '">') +
-      field(L('Address (optional)', 'ଠିକଣା'), '<input id="fm-addr" value="' + esc(f.address || '') + '">') +
-      field(L('Notes (gotra etc.)', 'ଟିପ୍ପଣୀ (ଗୋତ୍ର ଇତ୍ୟାଦି)'), '<textarea id="fm-notes" rows="2">' + esc(f.notes || '') + '</textarea>') +
+      field(L('Family name', 'ଯଜମାନଙ୍କ ନାମ'), '<input id="fm-name" value="' + esc(v('name', f.name)) + '">') +
+      field(L('Mobile (main)', 'ମୋବାଇଲ'), A.maskedPhone(f.phone)) +
+      field(L('Other mobile (optional)', 'ଅନ୍ୟ ମୋବାଇଲ'), '<input id="fm-alt" type="tel" value="' + esc(v('alt', f.alt)) + '">') +
+      field(L('Address (optional)', 'ଠିକଣା'), '<input id="fm-addr" value="' + esc(v('addr', f.address)) + '">') +
+      field(L('Gotra', 'ଗୋତ୍ର'), '<input id="fm-gotra" class="od" placeholder="' + esc(T('e.g. Kashyapa', 'ଯେପରି କାଶ୍ୟପ')) + '" value="' + esc(v('gotra', f.gotra)) + '">') +
+      '<div class="label">' + L('Family members (for Sankalpa)', 'ପରିବାର ସଦସ୍ୟ (ସଙ୍କଳ୍ପ ପାଇଁ)') + '</div>' +
+      mem.map((m, i) => '<div class="fm-mem card inner">' +
+        '<div class="two"><input data-f="name" class="od" placeholder="' + esc(T('Name', 'ନାମ')) + '" value="' + esc(m.name || '') + '">' +
+        '<input data-f="rel" class="od" placeholder="' + esc(T('Relation (wife, son…)', 'ସମ୍ପର୍କ (ପତ୍ନୀ, ପୁଅ…)')) + '" value="' + esc(m.rel || '') + '"></div>' +
+        '<div class="two"><select data-f="rashi" aria-label="Rashi">' + opts(RASHI, m.rashi) + '</select><select data-f="nak" aria-label="Nakshatra">' + opts(NAK, m.nak) + '</select></div>' +
+        '<button type="button" class="link" ' + btnAttr(() => { keepTyped(); dr.members.splice(i, 1); render(); }) + '>' + L('Remove', 'ବାହାର କରନ୍ତୁ') + '</button></div>').join('') +
+      '<button type="button" class="btn ghost full" ' + btnAttr(() => { keepTyped(); dr.members.push({ name: '', rel: '', rashi: '', nak: '' }); render(); }) + '>' + icon('plus', 16) + L('Add a family member', 'ସଦସ୍ୟ ଯୋଡ଼ନ୍ତୁ') + '</button>' +
+      '<p class="small muted">' + L('Rashi and nakshatra are optional. They appear on the Sankalpa sheet of every booking of this family.', 'ରାଶି ଓ ନକ୍ଷତ୍ର ଇଚ୍ଛାଧୀନ। ଏହି ପରିବାରର ପ୍ରତି ବୁକିଂର ସଙ୍କଳ୍ପ ପତ୍ରରେ ଦେଖାଯିବ।') + '</p>' +
+      field(L('Notes', 'ଟିପ୍ପଣୀ'), '<textarea id="fm-notes" rows="2">' + esc(v('notes', f.notes)) + '</textarea>') +
       '<button type="button" class="btn primary full" data-act="' + saveF + '">' + L('Save', 'ସେଭ୍') + '</button></form>' +
       '<div class="section-head"><h2>' + L('Bookings', 'ବୁକିଂ') + '</h2></div>' + (bs.length ? bs.map(A.bookingRow).join('') : '<div class="empty">—</div>');
   };
+  window.PS_RASHI = RASHI;
 
   // ================= APP LOCK SETTINGS =================
   const lockUi = { step: null, first: null, type: 'pin', code: null };
@@ -275,8 +303,15 @@
       const pw = prompt(T('Backup password:', 'ବ୍ୟାକଅପ୍ ପାସୱାର୍ଡ:')); if (!pw) return;
       try { txt = await decryptText(o, pw); } catch (e) { alert(T('Wrong password', 'ପାସୱାର୍ଡ ଭୁଲ୍')); return; }
     }
-    if (S.get().bookings.length && !confirm(T('Replace the data on this phone with the backup?', 'ଏହି ଫୋନର ତଥ୍ୟ ବ୍ୟାକଅପ୍ ରେ ବଦଳିବ?'))) return;
-    try { S.importJson(txt); toast(T('Backup restored', 'ବ୍ୟାକଅପ୍ ଫେରିଲା')); go('home'); } catch (e) { alert(e.message); }
+    let b;
+    try { b = S.readBackup(txt); } catch (e) { alert(T('Not a Purohit Sathi backup', 'ଏହା ବ୍ୟାକଅପ୍ ଫାଇଲ ନୁହେଁ')); return; }
+    if (b.damaged && !confirm(T('This backup file looks damaged (it changed after it was made). Restore it anyway?', 'ଏହି ବ୍ୟାକଅପ୍ ଫାଇଲ ଖରାପ ହୋଇଥିବା ପରି ଲାଗୁଛି। ତଥାପି ଫେରାଇବେ?'))) return;
+    const d = b.data || {};
+    const when = b.exported ? new Date(b.exported).toLocaleDateString('en-IN') : '?';
+    const msg = T('Backup of ' + when + ':\n' + (d.bookings || []).length + ' bookings, ' + (d.families || []).length + ' families, ' + (d.money || []).length + ' account entries.\n\nPut this on the phone? (The data now on this phone will be replaced.)',
+      when + ' ର ବ୍ୟାକଅପ୍:\n' + (d.bookings || []).length + 'ଟି ବୁକିଂ, ' + (d.families || []).length + 'ଟି ପରିବାର, ' + (d.money || []).length + 'ଟି ହିସାବ।\n\nଏହି ଫୋନରେ ରଖିବେ? (ଏବେର ତଥ୍ୟ ବଦଳିଯିବ।)');
+    if (!confirm(msg)) return;
+    try { S.importJson(b); toast(T('Backup restored', 'ବ୍ୟାକଅପ୍ ଫେରିଲା')); setTimeout(() => location.reload(), 600); } catch (e) { alert(e.message); }
   }
   X.backup = function () {
     const d = S.get();
@@ -287,8 +322,21 @@
       '<button class="btn primary full" ' + btnAttr(() => doBackup(false)) + '>' + icon('save', 18) + L('Send backup now (WhatsApp / Drive)', 'ଏବେ ବ୍ୟାକଅପ୍ ପଠାନ୍ତୁ') + '</button>' +
       '<button class="btn ghost full" ' + btnAttr(() => doBackup(true)) + '>' + icon('lock', 18) + L('Backup with a password', 'ପାସୱାର୍ଡ ସହ ବ୍ୟାକଅପ୍') + '</button>' +
       '<label class="btn ghost full file-btn">' + L('Restore from a backup file', 'ବ୍ୟାକଅପ୍ ଫାଇଲରୁ ଫେରାନ୍ତୁ') + '<input type="file" accept="application/json,.json" data-ch="' + act((e) => { const f = e.target.files[0]; if (f) restoreFile(f); }) + '"></label>' +
-      '<p class="small muted pad">' + L('The app reminds you every 7 days or after 5 new bookings.', 'ପ୍ରତି ୭ ଦିନ କିମ୍ବା ୫ଟି ନୂଆ ବୁକିଂ ପରେ ଆପ୍ ମନେ ପକାଇବ।') + '</p>';
+      '<p class="small muted pad">' + L('The backup also keeps your license and settings, so a new phone works straight away. The app reminds you every 7 days or after 5 new bookings.', 'ବ୍ୟାକଅପରେ ଲାଇସେନ୍ସ ଓ ସେଟିଂସ ମଧ୍ୟ ରହେ, ନୂଆ ଫୋନରେ ସିଧା ଚାଲିବ। ପ୍ରତି ୭ ଦିନ କିମ୍ବା ୫ଟି ନୂଆ ବୁକିଂ ପରେ ଆପ୍ ମନେ ପକାଇବ।') + '</p>' +
+      copiesCard();
   };
+  // Yodha 6: automatic daily copies kept on this phone
+  function copiesCard() {
+    const snaps = S.snapshots();
+    return '<section class="card"><h2 class="mt0">' + L('Automatic copies on this phone', 'ଫୋନରେ ସ୍ୱୟଂଚାଳିତ ନକଲ') + '</h2>' +
+      '<p class="small muted mt0">' + L('Every day, before your first change, the app keeps a copy of your data (last 3 days). If something goes wrong, go back to one of them. A copy stays on this phone only — still send a backup for a lost phone.', 'ପ୍ରତିଦିନ ପ୍ରଥମ ପରିବର୍ତ୍ତନ ପୂର୍ବରୁ ଆପ୍ ତଥ୍ୟର ନକଲ ରଖେ (ଶେଷ ୩ ଦିନ)। କିଛି ଭୁଲ ହେଲେ ସେଥିକୁ ଫେରନ୍ତୁ। ଫୋନ ହଜିଲେ ପାଇଁ ବ୍ୟାକଅପ୍ ପଠାନ୍ତୁ।') + '</p>' +
+      (snaps.length ? snaps.map((x) => '<div class="row-between pad-y"><div><b>' + esc(PS.fmtDate(x.day)) + '</b><div class="small muted">' + x.bookings + ' ' + L('bookings', 'ବୁକିଂ') + ' · ' + x.families + ' ' + L('families', 'ପରିବାର') + (x.ok ? '' : ' · ⚠ ' + L('damaged', 'ଖରାପ')) + '</div></div>' +
+        (x.ok ? '<button class="btn ghost small-btn" ' + btnAttr(() => {
+          if (!confirm(T('Go back to the data from the start of ' + PS.fmtDate(x.day) + '? Changes made after that will be lost.', PS.fmtDate(x.day) + ' ଆରମ୍ଭର ତଥ୍ୟକୁ ଫେରିବେ? ତା\'ପରର ପରିବର୍ତ୍ତନ ହଜିଯିବ।'))) return;
+          try { S.restoreSnapshot(x.day); toast(T('Done', 'ହେଲା')); setTimeout(() => location.reload(), 500); } catch (e) { alert(e.message); }
+        }) + '>' + L('Go back', 'ଫେରନ୍ତୁ') + '</button>' : '') + '</div>').join('')
+        : '<div class="small muted">' + L('No copies yet — the first one is made tomorrow.', 'ଏପର୍ଯ୍ୟନ୍ତ ନକଲ ନାହିଁ।') + '</div>') + '</section>';
+  }
   function backupDue() {
     const d = S.get();
     if (!d.bookings.length) return false;
@@ -420,6 +468,7 @@
     let h = '';
     if (inAppBrowser() && !standalone()) h += '<a class="banner warm" href="#/install">' + icon('x', 18) + '<span>' + L('Opened inside WhatsApp? Tap ⋮ → "Open in Chrome" to install the app.', 'ହ୍ୱାଟସଆପ ଭିତରେ ଖୋଲିଛି? ⋮ → "Open in Chrome"।') + '</span></a>';
     const d = S.get();
+    if (S.wasRecovered()) h += '<div class="banner warm">' + icon('save', 18) + '<span class="grow">' + L('The data on this phone was damaged. The app opened your automatic copy from ' + PS.fmtDate(S.wasRecovered()) + '. Please check your latest bookings.', 'ଫୋନର ତଥ୍ୟ ଖରାପ ହୋଇଥିଲା। ଆପ୍ ' + PS.fmtDate(S.wasRecovered()) + ' ର ନକଲ ଖୋଲିଲା। ଶେଷ ବୁକିଂ ଯାଞ୍ଚ କରନ୍ତୁ।') + '</span></div>';
     if (!d.bookings.length && !d.profile.nameEn) h += '<section class="card"><b>' + L('New phone? Restore your backup', 'ନୂଆ ଫୋନ? ବ୍ୟାକଅପ୍ ଫେରାନ୍ତୁ') + '</b><p class="small muted">' + L('If you used Purohit Sathi before, open your backup file here.', 'ପୂର୍ବରୁ ବ୍ୟବହାର କରିଥିଲେ ବ୍ୟାକଅପ୍ ଫାଇଲ ଖୋଲନ୍ତୁ।') + '</p><label class="btn ghost full file-btn">' + L('Restore from backup', 'ବ୍ୟାକଅପ୍ ଫେରାନ୍ତୁ') + '<input type="file" accept="application/json,.json" data-ch="' + act((e) => { const f = e.target.files[0]; if (f) restoreFile(f); }) + '"></label></section>';
     else if (backupDue()) h += '<div class="banner warm">' + icon('save', 18) + '<span class="grow">' + L('Time for a backup of your bookings.', 'ବୁକିଂର ବ୍ୟାକଅପ୍ ନେବା ସମୟ।') + '</span><button class="btn primary small-btn" ' + btnAttr(() => doBackup(false)) + '>' + L('Backup', 'ବ୍ୟାକଅପ୍') + '</button></div>';
     const pp = d.profile || {};

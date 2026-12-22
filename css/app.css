@@ -413,3 +413,17 @@ body.big-text .qty-btn { font-size: 15px; }
 .gcard-wrap { margin: 12px auto 90px; max-width: 520px; }
 .gcard-wrap.tall { max-width: 340px; }
 .gcard-wrap canvas { width: 100%; height: auto; display: block; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+
+/* v1.8: privacy shield, family members, Sankalpa, Muhurta, combined list */
+.masked-ph { background: none; border: 1px dashed #d9b98f; border-radius: 10px; padding: 10px 12px; font: inherit; color: inherit; text-align: left; width: 100%; cursor: pointer; }
+.masked-ph.open { border-style: solid; font-weight: 700; letter-spacing: .5px; }
+.fm-mem.card.inner { background: #FFF9EF; border: 1px solid #f0dcc0; box-shadow: none; padding: 10px; margin: 8px 0; }
+.fm-mem .two { gap: 8px; margin-bottom: 8px; }
+.fm-mem input, .fm-mem select { width: 100%; }
+.sk-table { width: 100%; border-collapse: collapse; }
+.sk-table td { padding: 9px 4px; border-bottom: 1px solid #f0dcc0; vertical-align: top; }
+.sk-table td:first-child { color: #7A1F1F; font-weight: 700; width: 38%; }
+.muh-day .title { margin-bottom: 2px; }
+.comb .right { text-align: right; min-width: 90px; }
+.pad-y { padding: 8px 0; border-bottom: 1px solid #f3e4d0; }
+.pad-y:last-child { border-bottom: 0; }
