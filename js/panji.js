@@ -188,7 +188,9 @@
     [5, 30, 'Deepavali · Kali Puja', 'ଦୀପାବଳି · କାଳୀ ପୂଜା', 'eve'],
     [6, 15, 'Kartika Purnima · Boita Bandana', 'କାର୍ତ୍ତିକ ପୂର୍ଣ୍ଣିମା · ବୋଇତ ବନ୍ଦାଣ'],
     [9, 5, 'Basanta Panchami · Saraswati Puja', 'ବସନ୍ତ ପଞ୍ଚମୀ · ସରସ୍ୱତୀ ପୂଜା', 'noon'],
-    [10, 15, 'Dola Purnima', 'ଦୋଳ ପୂର୍ଣ୍ଣିମା']
+    [10, 15, 'Dola Purnima', 'ଦୋଳ ପୂର୍ଣ୍ଣିମା'],
+    [9, 29, 'Maha Shivaratri', 'ମହାଶିବରାତ୍ରି', 'night'],
+    [2, 11, 'Suna Besha', 'ସୁନା ବେଶ']
   ];
   const SOLAR_FEST = { 0: ['Maha Bishuba Sankranti · Odia New Year', 'ମହାବିଷୁବ ସଂକ୍ରାନ୍ତି · ଓଡ଼ିଆ ନୂଆବର୍ଷ'], 2: ['Raja Sankranti', 'ରଜ ସଂକ୍ରାନ୍ତି'],
     8: ['Dhanu Sankranti', 'ଧନୁ ସଂକ୍ରାନ୍ତି'], 9: ['Makara Sankranti', 'ମକର ସଂକ୍ରାନ୍ତି'] };
@@ -211,11 +213,11 @@
       const diff = (tn - t + 30) % 30;
       for (let k = 1; k < diff; k++) ruled.push(((t + k - 1) % 30) + 1);
       const dd = d;
-      // Festivals kept at midday or in the evening use the tithi at that time.
+      // Festivals kept at midday, in the evening or at midnight (Shivaratri) use the tithi at that time.
       const noon = (x.sunrise + x.sunset) / 2, eve = x.sunset + 1.5 * 3600000;
       LUNAR_FEST.forEach((f) => {
         if (!f[4]) return;
-        const at = f[4] === 'noon' ? noon : eve;
+        const at = f[4] === 'noon' ? noon : f[4] === 'night' ? (x.sunset + nx.sunrise) / 2 : eve;
         const lmt = lunarMonthAt(at);
         if (!lmt.adhika && lmt.idx === f[0] && tithiAt(at) + 1 === f[1]) addFest(dd, f, lmt);
       });

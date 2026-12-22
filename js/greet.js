@@ -8,33 +8,36 @@
   const H = window.PSX_HOOKS = window.PSX_HOOKS || {};
   const GOLD = '#F4C85A', CREAM = '#FFF6E0', MAROON = '#7A1F1F', DARK = '#3A0D0D', SOFT = '#F0D7BE';
 
-  // [match on the Panji name, title, sub-line, wish, background, design]
+  // [match on the Panji name, title, sub-line, wish, background, design, festival picture in img/fest/]
   const FEST = [
-    [/Rama Navami/, 'ଶୁଭ ରାମ ନବମୀ', 'ରାମ ନବମୀର ଶୁଭେଚ୍ଛା', 'ପ୍ରଭୁ ଶ୍ରୀରାମଙ୍କ କୃପାରୁ ଆପଣଙ୍କ ପରିବାରରେ ସୁଖ, ଶାନ୍ତି ଓ ମର୍ଯ୍ୟାଦା ସଦା ବିରାଜମାନ କରୁ।', 'havan', 'suka'],
-    [/Akshaya Tritiya/, 'ଶୁଭ ଅକ୍ଷୟ ତୃତୀୟା', 'ଅକ୍ଷୟ ତୃତୀୟା · ଚନ୍ଦନ ଯାତ୍ରାର ଶୁଭେଚ୍ଛା', 'ଅକ୍ଷୟ ତୃତୀୟାର ପବିତ୍ର ଦିନରେ ଆପଣଙ୍କ ଘରେ ସୁଖ ଓ ସମୃଦ୍ଧି ଅକ୍ଷୟ ହେଉ।', 'lotus', 'suka'],
-    [/Snana Purnima/, 'ଶୁଭ ଦେବସ୍ନାନ ପୂର୍ଣ୍ଣିମା', 'ଦେବସ୍ନାନ ପୂର୍ଣ୍ଣିମାର ଶୁଭେଚ୍ଛା', 'ମହାପ୍ରଭୁ ଶ୍ରୀଜଗନ୍ନାଥଙ୍କ ଦିବ୍ୟ ସ୍ନାନ ଦର୍ଶନର ପୁଣ୍ୟ ଆପଣଙ୍କ ପରିବାରକୁ ମିଳୁ।', 'puri', 'suka'],
-    [/Ratha Yatra/, 'ଶୁଭ ରଥଯାତ୍ରା', 'ଜୟ ଜଗନ୍ନାଥ', 'ମହାପ୍ରଭୁଙ୍କ ରଥଯାତ୍ରାର ଶୁଭ ଅବସରରେ ଆପଣଙ୍କ ଜୀବନ ଆନନ୍ଦ ଓ ଭକ୍ତିରେ ଭରିଉଠୁ।', 'puri', 'suka'],
-    [/Bahuda/, 'ଶୁଭ ବାହୁଡ଼ା ଯାତ୍ରା', 'ଜୟ ଜଗନ୍ନାଥ', 'ମହାପ୍ରଭୁଙ୍କ ବାହୁଡ଼ା ଯାତ୍ରାର ଶୁଭ ଅବସରରେ ଆପଣଙ୍କ ପରିବାର ଉପରେ ତାଙ୍କ କୃପା ସଦା ରହୁ।', 'puri', 'suka'],
-    [/Gamha|Rakhi/, 'ଶୁଭ ଗହ୍ମା ପୂର୍ଣ୍ଣିମା', 'ଗହ୍ମା ପୂର୍ଣ୍ଣିମା · ରାକ୍ଷୀର ଶୁଭେଚ୍ଛା', 'ଭାଇ-ଭଉଣୀଙ୍କ ପବିତ୍ର ବନ୍ଧନ ସଦା ଅତୁଟ ରହୁ। ପ୍ରଭୁ ବଳଭଦ୍ରଙ୍କ ଆଶୀର୍ବାଦ ମିଳୁ।', 'lotus', 'suka'],
-    [/Ganesh/, 'ଶୁଭ ଗଣେଶ ଚତୁର୍ଥୀ', 'ଗଣେଶ ଚତୁର୍ଥୀର ଶୁଭେଚ୍ଛା', 'ବିଘ୍ନହର୍ତ୍ତା ଶ୍ରୀଗଣେଶଙ୍କ କୃପାରୁ ଆପଣଙ୍କ ସମସ୍ତ କାର୍ଯ୍ୟ ନିର୍ବିଘ୍ନରେ ସଫଳ ହେଉ।', 'havan', 'ganesh'],
-    [/Nuakhai/, 'ନୂଆଖାଇ ଜୁହାର', 'ନୂଆଖାଇର ଶୁଭେଚ୍ଛା', "ମା' ସମଲେଶ୍ୱରୀଙ୍କ ଆଶୀର୍ବାଦରେ ଆପଣଙ୍କ ଘର ନୂଆ ଅନ୍ନ, ସୁଖ ଓ ସମୃଦ୍ଧିରେ ଭରିଉଠୁ।", 'lotus', 'suka'],
-    [/Durga Ashtami/, 'ଶୁଭ ଦୁର୍ଗାଷ୍ଟମୀ', 'ଦୁର୍ଗା ପୂଜାର ଶୁଭେଚ୍ଛା', "ମା' ଦୁର୍ଗାଙ୍କ ଶକ୍ତି ଓ ଆଶୀର୍ବାଦ ଆପଣଙ୍କ ପରିବାରକୁ ସଦା ରକ୍ଷା କରୁ।", 'havan', 'maa'],
-    [/Vijaya Dashami/, 'ଶୁଭ ବିଜୟା ଦଶମୀ', 'ଦଶହରାର ଶୁଭେଚ୍ଛା', 'ଅସତ୍ୟ ଉପରେ ସତ୍ୟର ବିଜୟର ଏହି ପର୍ବରେ ଆପଣଙ୍କ ଜୀବନରେ ସଫଳତା ଓ ଶାନ୍ତି ଆସୁ।', 'havan', 'maa'],
-    [/Kumar Purnima/, 'ଶୁଭ କୁମାର ପୂର୍ଣ୍ଣିମା', 'କୁମାର ପୂର୍ଣ୍ଣିମାର ଶୁଭେଚ୍ଛା', 'କୁମାର ପୂର୍ଣ୍ଣିମାର ଜହ୍ନ ଭଳି ଆପଣଙ୍କ ଜୀବନ ଉଜ୍ଜ୍ୱଳ ଓ ସୁନ୍ଦର ହେଉ।', 'lotus', 'suka'],
-    [/Deepavali|Kali Puja/, 'ଶୁଭ ଦୀପାବଳି', 'ଦୀପାବଳି · କାଳୀ ପୂଜାର ଶୁଭେଚ୍ଛା', "ମା' ଲକ୍ଷ୍ମୀ ଓ ମା' କାଳୀଙ୍କ ଆଶୀର୍ବାଦରେ ଆପଣଙ୍କ ଘର ସୁଖ, ଶାନ୍ତି ଓ ସମୃଦ୍ଧିରେ ଭରିଉଠୁ।", 'lotus', 'maa'],
-    [/Kartika Purnima/, 'ଶୁଭ କାର୍ତ୍ତିକ ପୂର୍ଣ୍ଣିମା', 'କାର୍ତ୍ତିକ ପୂର୍ଣ୍ଣିମା · ବୋଇତ ବନ୍ଦାଣର ଶୁଭେଚ୍ଛା', 'କାର୍ତ୍ତିକ ପୂର୍ଣ୍ଣିମାର ପବିତ୍ର ଦିନରେ ପ୍ରଭୁ ଜଗନ୍ନାଥଙ୍କ କୃପା ଆପଣଙ୍କ ପରିବାର ଉପରେ ସଦା ରହୁ।', 'puri', 'suka'],
-    [/Saraswati|Basanta/, 'ଶୁଭ ବସନ୍ତ ପଞ୍ଚମୀ', 'ସରସ୍ୱତୀ ପୂଜାର ଶୁଭେଚ୍ଛା', "ମା' ସରସ୍ୱତୀଙ୍କ କୃପାରୁ ଆପଣଙ୍କ ପରିବାରରେ ଜ୍ଞାନ, ବିଦ୍ୟା ଓ ବୁଦ୍ଧିର ଆଲୋକ ଭରିଉଠୁ।", 'lotus', 'suka'],
-    [/Dola Purnima/, 'ଶୁଭ ଦୋଳ ପୂର୍ଣ୍ଣିମା', 'ଦୋଳ ପୂର୍ଣ୍ଣିମା · ହୋଲିର ଶୁଭେଚ୍ଛା', 'ରାଧାକୃଷ୍ଣଙ୍କ ପ୍ରେମର ରଙ୍ଗରେ ଆପଣଙ୍କ ଜୀବନ ଆନନ୍ଦମୟ ହେଉ।', 'lotus', 'suka'],
-    [/Odia New Year|Bishuba/, 'ଶୁଭ ପଣା ସଂକ୍ରାନ୍ତି', 'ଓଡ଼ିଆ ନୂଆ ବର୍ଷର ଶୁଭେଚ୍ଛା', 'ଓଡ଼ିଆ ନୂଆ ବର୍ଷରେ ଆପଣଙ୍କ ପରିବାରକୁ ସୁଖ, ସ୍ୱାସ୍ଥ୍ୟ ଓ ସମୃଦ୍ଧି ମିଳୁ।', 'konark', 'suka'],
-    [/Raja/, 'ଶୁଭ ରଜ ପର୍ବ', 'ରଜ ସଂକ୍ରାନ୍ତିର ଶୁଭେଚ୍ଛା', "ଧରଣୀ ମା'ଙ୍କ ଏହି ପର୍ବରେ ଆପଣଙ୍କ ଘର ଆନନ୍ଦ ଓ ସମୃଦ୍ଧିରେ ଭରିଉଠୁ।", 'konark', 'suka'],
+    [/Rama Navami/, 'ଶୁଭ ରାମ ନବମୀ', 'ରାମ ନବମୀର ଶୁଭେଚ୍ଛା', 'ପ୍ରଭୁ ଶ୍ରୀରାମଙ୍କ କୃପାରୁ ଆପଣଙ୍କ ପରିବାରରେ ସୁଖ, ଶାନ୍ତି ଓ ମର୍ଯ୍ୟାଦା ସଦା ବିରାଜମାନ କରୁ।', 'havan', 'suka', 'ramanavami-rama'],
+    [/Akshaya Tritiya/, 'ଶୁଭ ଅକ୍ଷୟ ତୃତୀୟା', 'ଅକ୍ଷୟ ତୃତୀୟା · ଚନ୍ଦନ ଯାତ୍ରାର ଶୁଭେଚ୍ଛା', 'ଅକ୍ଷୟ ତୃତୀୟାର ପବିତ୍ର ଦିନରେ ଆପଣଙ୍କ ଘରେ ସୁଖ ଓ ସମୃଦ୍ଧି ଅକ୍ଷୟ ହେଉ।', 'lotus', 'suka', 'akshaya-lakshmi'],
+    [/Snana Purnima/, 'ଶୁଭ ଦେବସ୍ନାନ ପୂର୍ଣ୍ଣିମା', 'ଦେବସ୍ନାନ ପୂର୍ଣ୍ଣିମାର ଶୁଭେଚ୍ଛା', 'ମହାପ୍ରଭୁ ଶ୍ରୀଜଗନ୍ନାଥଙ୍କ ଦିବ୍ୟ ସ୍ନାନ ଦର୍ଶନର ପୁଣ୍ୟ ଆପଣଙ୍କ ପରିବାରକୁ ମିଳୁ।', 'puri', 'suka', 'snana-gajabesha'],
+    [/Ratha Yatra/, 'ଶୁଭ ରଥଯାତ୍ରା', 'ଜୟ ଜଗନ୍ନାଥ', 'ମହାପ୍ରଭୁଙ୍କ ରଥଯାତ୍ରାର ଶୁଭ ଅବସରରେ ଆପଣଙ୍କ ଜୀବନ ଆନନ୍ଦ ଓ ଭକ୍ତିରେ ଭରିଉଠୁ।', 'puri', 'suka', 'rathayatra'],
+    [/Suna Besha/, 'ମହାପ୍ରଭୁଙ୍କ ସୁନା ବେଶ', 'ଜୟ ଜଗନ୍ନାଥ', 'ମହାପ୍ରଭୁଙ୍କ ସୁନା ବେଶ ଦର୍ଶନର ପୁଣ୍ୟରେ ଆପଣଙ୍କ ଘର ସୁଖ ଓ ସମୃଦ୍ଧିରେ ଭରିଉଠୁ।', 'puri', 'suka', 'sunabesha'],
+    [/Bahuda/, 'ଶୁଭ ବାହୁଡ଼ା ଯାତ୍ରା', 'ଜୟ ଜଗନ୍ନାଥ', 'ମହାପ୍ରଭୁଙ୍କ ବାହୁଡ଼ା ଯାତ୍ରାର ଶୁଭ ଅବସରରେ ଆପଣଙ୍କ ପରିବାର ଉପରେ ତାଙ୍କ କୃପା ସଦା ରହୁ।', 'puri', 'suka', 'rathayatra'],
+    [/Gamha|Rakhi/, 'ଶୁଭ ଗହ୍ମା ପୂର୍ଣ୍ଣିମା', 'ଗହ୍ମା ପୂର୍ଣ୍ଣିମା · ରାକ୍ଷୀର ଶୁଭେଚ୍ଛା', 'ଭାଇ-ଭଉଣୀଙ୍କ ପବିତ୍ର ବନ୍ଧନ ସଦା ଅତୁଟ ରହୁ। ପ୍ରଭୁ ବଳଭଦ୍ରଙ୍କ ଆଶୀର୍ବାଦ ମିଳୁ।', 'lotus', 'suka', 'gamha-balabhadra'],
+    [/Ganesh/, 'ଶୁଭ ଗଣେଶ ଚତୁର୍ଥୀ', 'ଗଣେଶ ଚତୁର୍ଥୀର ଶୁଭେଚ୍ଛା', 'ବିଘ୍ନହର୍ତ୍ତା ଶ୍ରୀଗଣେଶଙ୍କ କୃପାରୁ ଆପଣଙ୍କ ସମସ୍ତ କାର୍ଯ୍ୟ ନିର୍ବିଘ୍ନରେ ସଫଳ ହେଉ।', 'havan', 'ganesh', 'ganesh'],
+    [/Nuakhai/, 'ନୂଆଖାଇ ଜୁହାର', 'ନୂଆଖାଇର ଶୁଭେଚ୍ଛା', "ମା' ସମଲେଶ୍ୱରୀଙ୍କ ଆଶୀର୍ବାଦରେ ଆପଣଙ୍କ ଘର ନୂଆ ଅନ୍ନ, ସୁଖ ଓ ସମୃଦ୍ଧିରେ ଭରିଉଠୁ।", 'lotus', 'suka', 'nuakhai-samaleswari'],
+    [/Durga Ashtami/, 'ଶୁଭ ଦୁର୍ଗାଷ୍ଟମୀ', 'ଦୁର୍ଗା ପୂଜାର ଶୁଭେଚ୍ଛା', "ମା' ଦୁର୍ଗାଙ୍କ ଶକ୍ତି ଓ ଆଶୀର୍ବାଦ ଆପଣଙ୍କ ପରିବାରକୁ ସଦା ରକ୍ଷା କରୁ।", 'havan', 'maa', 'durgashtami-durga'],
+    [/Vijaya Dashami/, 'ଶୁଭ ବିଜୟା ଦଶମୀ', 'ଦଶହରାର ଶୁଭେଚ୍ଛା', 'ଅସତ୍ୟ ଉପରେ ସତ୍ୟର ବିଜୟର ଏହି ପର୍ବରେ ଆପଣଙ୍କ ଜୀବନରେ ସଫଳତା ଓ ଶାନ୍ତି ଆସୁ।', 'havan', 'maa', 'dashami-rama'],
+    [/Kumar Purnima/, 'ଶୁଭ କୁମାର ପୂର୍ଣ୍ଣିମା', 'କୁମାର ପୂର୍ଣ୍ଣିମାର ଶୁଭେଚ୍ଛା', 'କୁମାର ପୂର୍ଣ୍ଣିମାର ଜହ୍ନ ଭଳି ଆପଣଙ୍କ ଜୀବନ ଉଜ୍ଜ୍ୱଳ ଓ ସୁନ୍ଦର ହେଉ।', 'lotus', 'suka', 'kumarpurnima-kartikeya'],
+    [/Deepavali|Kali Puja/, 'ଶୁଭ ଦୀପାବଳି', 'ଦୀପାବଳି · କାଳୀ ପୂଜାର ଶୁଭେଚ୍ଛା', "ମା' ଲକ୍ଷ୍ମୀ ଓ ମା' କାଳୀଙ୍କ ଆଶୀର୍ବାଦରେ ଆପଣଙ୍କ ଘର ସୁଖ, ଶାନ୍ତି ଓ ସମୃଦ୍ଧିରେ ଭରିଉଠୁ।", 'lotus', 'maa', 'deepavali-dakhinakali'],
+    [/Kartika Purnima/, 'ଶୁଭ କାର୍ତ୍ତିକ ପୂର୍ଣ୍ଣିମା', 'କାର୍ତ୍ତିକ ପୂର୍ଣ୍ଣିମା · ବୋଇତ ବନ୍ଦାଣର ଶୁଭେଚ୍ଛା', 'କାର୍ତ୍ତିକ ପୂର୍ଣ୍ଣିମାର ପବିତ୍ର ଦିନରେ ପ୍ରଭୁ ଜଗନ୍ନାଥଙ୍କ କୃପା ଆପଣଙ୍କ ପରିବାର ଉପରେ ସଦା ରହୁ।', 'puri', 'suka', 'kartika-boita'],
+    [/Saraswati|Basanta/, 'ଶୁଭ ବସନ୍ତ ପଞ୍ଚମୀ', 'ସରସ୍ୱତୀ ପୂଜାର ଶୁଭେଚ୍ଛା', "ମା' ସରସ୍ୱତୀଙ୍କ କୃପାରୁ ଆପଣଙ୍କ ପରିବାରରେ ଜ୍ଞାନ, ବିଦ୍ୟା ଓ ବୁଦ୍ଧିର ଆଲୋକ ଭରିଉଠୁ।", 'lotus', 'suka', 'basanta-saraswati'],
+    [/Shivaratri/, 'ଶୁଭ ମହାଶିବରାତ୍ରି', 'ମହାଶିବରାତ୍ରିର ଶୁଭେଚ୍ଛା', 'ଦେବାଦିଦେବ ମହାଦେବଙ୍କ କୃପାରୁ ଆପଣଙ୍କ ପରିବାର ସୁଖ, ଶାନ୍ତି ଓ ମଙ୍ଗଳରେ ଭରିଉଠୁ।', 'havan', 'suka', 'shivaratri-shiva'],
+    [/Dola Purnima/, 'ଶୁଭ ଦୋଳ ପୂର୍ଣ୍ଣିମା', 'ଦୋଳ ପୂର୍ଣ୍ଣିମା · ହୋଲିର ଶୁଭେଚ୍ଛା', 'ରାଧାକୃଷ୍ଣଙ୍କ ପ୍ରେମର ରଙ୍ଗରେ ଆପଣଙ୍କ ଜୀବନ ଆନନ୍ଦମୟ ହେଉ।', 'lotus', 'suka', 'dola-radhakrishna'],
+    [/Odia New Year|Bishuba/, 'ଶୁଭ ପଣା ସଂକ୍ରାନ୍ତି', 'ଓଡ଼ିଆ ନୂଆ ବର୍ଷର ଶୁଭେଚ୍ଛା', 'ଓଡ଼ିଆ ନୂଆ ବର୍ଷରେ ଆପଣଙ୍କ ପରିବାରକୁ ସୁଖ, ସ୍ୱାସ୍ଥ୍ୟ ଓ ସମୃଦ୍ଧି ମିଳୁ।', 'konark', 'suka', 'pana-mangala'],
+    [/Raja/, 'ଶୁଭ ରଜ ପର୍ବ', 'ରଜ ସଂକ୍ରାନ୍ତିର ଶୁଭେଚ୍ଛା', "ଧରଣୀ ମା'ଙ୍କ ଏହି ପର୍ବରେ ଆପଣଙ୍କ ଘର ଆନନ୍ଦ ଓ ସମୃଦ୍ଧିରେ ଭରିଉଠୁ।", 'konark', 'suka', 'raja-bhudevi'],
     [/Dhanu Sankranti/, 'ଶୁଭ ଧନୁ ସଂକ୍ରାନ୍ତି', 'ଧନୁ ସଂକ୍ରାନ୍ତିର ଶୁଭେଚ୍ଛା', 'ମହାପ୍ରଭୁଙ୍କ ଧନୁ ମୁଆଁ ଭଳି ଆପଣଙ୍କ ଜୀବନ ମଧୁମୟ ହେଉ।', 'puri', 'suka'],
-    [/Makara Sankranti/, 'ଶୁଭ ମକର ସଂକ୍ରାନ୍ତି', 'ମକର ସଂକ୍ରାନ୍ତିର ଶୁଭେଚ୍ଛା', 'ସୂର୍ଯ୍ୟଦେବଙ୍କ ଉତ୍ତରାୟଣର ଶୁଭ ଅବସରରେ ଆପଣଙ୍କ ଜୀବନ ଆଲୋକ ଓ ଆନନ୍ଦରେ ଭରିଉଠୁ।', 'konark', 'suka'],
-    [/Manabasa/, 'ଶୁଭ ମାଣବସା ଗୁରୁବାର', "ମା' ମହାଲକ୍ଷ୍ମୀଙ୍କ ପୂଜାର ଶୁଭେଚ୍ଛା", "ମା' ମହାଲକ୍ଷ୍ମୀଙ୍କ ଶୁଭାଗମନରେ ଆପଣଙ୍କ ଘରେ ଧନ, ଧାନ୍ୟ ଓ ସୁଖ ଭରିଉଠୁ।", 'lotus', 'maa'],
-    [/^New Year$/, 'ନୂଆ ବର୍ଷର ଶୁଭେଚ୍ଛା', 'ଶୁଭ ନବବର୍ଷ', 'ନୂଆ ବର୍ଷରେ ମହାପ୍ରଭୁଙ୍କ କୃପାରୁ ଆପଣଙ୍କ ପରିବାର ସୁଖ, ସ୍ୱାସ୍ଥ୍ୟ ଓ ସମୃଦ୍ଧିରେ ଭରିଉଠୁ।', 'konark', 'suka']
+    [/Makara Sankranti/, 'ଶୁଭ ମକର ସଂକ୍ରାନ୍ତି', 'ମକର ସଂକ୍ରାନ୍ତିର ଶୁଭେଚ୍ଛା', 'ସୂର୍ଯ୍ୟଦେବଙ୍କ ଉତ୍ତରାୟଣର ଶୁଭ ଅବସରରେ ଆପଣଙ୍କ ଜୀବନ ଆଲୋକ ଓ ଆନନ୍ଦରେ ଭରିଉଠୁ।', 'konark', 'suka', 'makara-surya'],
+    [/Manabasa/, 'ଶୁଭ ମାଣବସା ଗୁରୁବାର', "ମା' ମହାଲକ୍ଷ୍ମୀଙ୍କ ପୂଜାର ଶୁଭେଚ୍ଛା", "ମା' ମହାଲକ୍ଷ୍ମୀଙ୍କ ଶୁଭାଗମନରେ ଆପଣଙ୍କ ଘରେ ଧନ, ଧାନ୍ୟ ଓ ସୁଖ ଭରିଉଠୁ।", 'lotus', 'maa', 'manabasa-lakshmi'],
+    [/^New Year$/, 'ନୂଆ ବର୍ଷର ଶୁଭେଚ୍ଛା', 'ଶୁଭ ନବବର୍ଷ', 'ନୂଆ ବର୍ଷରେ ମହାପ୍ରଭୁଙ୍କ କୃପାରୁ ଆପଣଙ୍କ ପରିବାର ସୁଖ, ସ୍ୱାସ୍ଥ୍ୟ ଓ ସମୃଦ୍ଧିରେ ଭରିଉଠୁ।', 'konark', 'suka', 'newyear-jagannath']
   ];
   function info(en, od) {
     const f = FEST.find((x) => x[0].test(en));
-    if (f) return { title: f[1], sub: f[2], wish: f[3], bg: f[4], design: f[5] };
+    // A festival with its own picture opens with the picture design.
+    if (f) return { title: f[1], sub: f[2], wish: f[3], bg: f[4], design: f[6] ? 'pic' : f[5], alt: f[5], pic: f[6] || '' };
     return { title: 'ଶୁଭ ' + od, sub: od + 'ର ଶୁଭେଚ୍ଛା', wish: 'ଏହି ପବିତ୍ର ପର୍ବରେ ଆପଣଙ୍କ ପରିବାରକୁ ମହାପ୍ରଭୁଙ୍କ ଆଶୀର୍ବାଦ ମିଳୁ।', bg: 'lotus', design: 'suka' };
   }
 
@@ -101,23 +104,44 @@
     cv.width = W; cv.height = H;
     const c = cv.getContext('2d');
     const p = A.profile();
-    const [bg, om, pic, photo] = await Promise.all([img('img/bg-' + o.bg + '.jpg'), img('img/om-gold.png'),
-      img(o.design === 'maa' ? 'img/maa-dakhinakali.jpg' : o.design === 'ganesh' ? 'img/ganesh.jpg' : 'img/suka-pray.webp'), o.photo ? img(p.photo) : null]);
-    const bgH = tall ? 1380 : 650, creamH = tall ? 270 : 230, stripY = bgH + creamH;
-    // background + dark veil
+    let art = o.design === 'pic' && o.pic ? await img('img/fest/' + o.pic + '.webp') : null;
+    // No picture (offline before it was ever loaded): fall back to the festival's usual design.
+    const design = o.design === 'pic' ? (art ? 'pic' : (o.alt || 'suka')) : o.design;
+    const [bg, om, pic, photo] = await Promise.all([art ? null : img('img/bg-' + o.bg + '.jpg'), img('img/om-gold.png'),
+      art ? null : img(design === 'maa' ? 'img/maa-dakhinakali.jpg' : design === 'ganesh' ? 'img/ganesh.jpg' : 'img/suka-pray.webp'), o.photo ? img(p.photo) : null]);
+    const isPic = design === 'pic';
+    const bgH = isPic ? (tall ? 1230 : 770) : (tall ? 1380 : 650), creamH = isPic ? (tall ? 300 : 140) : (tall ? 270 : 230), stripY = bgH + creamH;
     c.fillStyle = DARK; c.fillRect(0, 0, W, H);
-    if (bg) cover(c, bg, 0, 0, W, bgH, 0.55);
-    let g = c.createLinearGradient(0, 0, 0, bgH); g.addColorStop(0, 'rgba(40,6,6,.86)'); g.addColorStop(1, 'rgba(40,6,6,.22)');
-    c.fillStyle = g; c.fillRect(0, 0, W, bgH);
+    let g;
+    if (isPic) {
+      // blurred, darkened copy of the picture behind, then the whole picture (never cut)
+      c.save(); c.beginPath(); c.rect(0, 0, W, bgH); c.clip();
+      try { c.filter = 'blur(28px) brightness(0.5)'; } catch (e) {}
+      cover(c, art, -40, -40, W + 80, bgH + 80, 0.5);
+      try { c.filter = 'none'; } catch (e) {}
+      c.fillStyle = 'rgba(40,6,6,.45)'; c.fillRect(0, 0, W, bgH);
+      const S = tall ? 1080 : 700, ax = (W - S) / 2, ay = tall ? 150 : 70;
+      c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 30;
+      c.fillStyle = GOLD; c.fillRect(ax - 4, ay - 4, S + 8, Math.min(S + 8, bgH - ay + 4));
+      c.shadowColor = 'transparent'; c.shadowBlur = 0;
+      c.drawImage(art, 0, 0, art.width, art.height * Math.min(1, (bgH - ay) / S), ax, ay, S, Math.min(S, bgH - ay));
+      c.restore();
+      g = c.createLinearGradient(0, 0, 0, tall ? 420 : 280); g.addColorStop(0, 'rgba(40,6,6,.75)'); g.addColorStop(1, 'rgba(40,6,6,0)');
+      c.fillStyle = g; c.fillRect(0, 0, W, tall ? 420 : 280);
+    } else {
+      if (bg) cover(c, bg, 0, 0, W, bgH, 0.55);
+      g = c.createLinearGradient(0, 0, 0, bgH); g.addColorStop(0, 'rgba(40,6,6,.86)'); g.addColorStop(1, 'rgba(40,6,6,.22)');
+      c.fillStyle = g; c.fillRect(0, 0, W, bgH);
+    }
     // om, title, sub-line
-    if (om) { const ow = tall ? 90 : 70; c.drawImage(om, W / 2 - ow / 2, tall ? 70 : 26, ow, ow * om.height / om.width); }
-    const tp = fitFont(c, o.title, tall ? 92 : 108, W - 80);
-    center(c, o.title, W / 2, tall ? 168 : 104, FO(tp), GOLD, true);
-    const sp = fitFont(c, o.sub, tall ? 40 : 38, W - 100);
-    center(c, o.sub, W / 2, tall ? 330 : 256, FO(sp), CREAM, true);
+    if (om) { const ow = tall ? 90 : (isPic ? 56 : 70); c.drawImage(om, W / 2 - ow / 2, tall ? 70 : (isPic ? 16 : 26), ow, ow * om.height / om.width); }
+    const tp = fitFont(c, o.title, tall ? 92 : (isPic ? 92 : 108), W - 80);
+    center(c, o.title, W / 2, tall ? 168 : (isPic ? 80 : 104), FO(tp), GOLD, true);
+    const sp = fitFont(c, o.sub, tall ? 40 : (isPic ? 34 : 38), W - 100);
+    center(c, o.sub, W / 2, tall ? 330 - (isPic ? 30 : 0) : (isPic ? 206 : 256), FO(sp), CREAM, true);
     // picture
-    if (pic) {
-      if (o.design === 'suka') {
+    if (pic && !isPic) {
+      if (design === 'suka') {
         const sw = tall ? 620 : 300, sh = sw * pic.height / pic.width, sy = tall ? 470 : 318;
         const rg = c.createRadialGradient(W / 2, sy + sh * 0.45, 20, W / 2, sy + sh * 0.45, sw * 0.75);
         rg.addColorStop(0, 'rgba(255,200,110,.55)'); rg.addColorStop(1, 'rgba(255,200,110,0)');
@@ -131,10 +155,12 @@
     }
     // wish band
     c.fillStyle = CREAM; c.fillRect(0, bgH, W, creamH);
-    let wp = tall ? 50 : 46; c.font = FO(wp);
-    let lines = wrapLines(c, o.wish, W - 120);
-    while (lines.length > 3 && wp > 32) { wp -= 4; c.font = FO(wp); lines = wrapLines(c, o.wish, W - 120); }
-    const lh = wp * 1.45, ty = bgH + (creamH - lines.length * lh) / 2 + 4;
+    c.fillStyle = GOLD; c.fillRect(0, bgH, W, 4);
+    const maxLines = isPic && !tall ? 2 : 3;
+    let wp = tall ? 50 : (isPic ? 40 : 46); c.font = FO(wp);
+    let lines = wrapLines(c, o.wish, W - 100);
+    while (lines.length > maxLines && wp > 28) { wp -= 2; c.font = FO(wp); lines = wrapLines(c, o.wish, W - 100); }
+    const lh = wp * 1.42, ty = bgH + (creamH - lines.length * lh) / 2 + 4;
     lines.forEach((l, i) => center(c, l, W / 2, ty + i * lh, FO(wp), MAROON, false));
     // purohit strip
     const sh2 = H - stripY;
@@ -190,7 +216,7 @@
     const f = list[ui.i], inf = info(f.en, f.od);
     const design = ui.design || inf.design;
     const wish = ui.wish != null ? ui.wish : inf.wish;
-    const opts = { title: inf.title, sub: inf.sub, wish, bg: inf.bg, design, size: ui.size, photo: ui.photo, phone: ui.phone };
+    const opts = { title: inf.title, sub: inf.sub, wish, bg: inf.bg, design, pic: inf.pic, alt: inf.alt, size: ui.size, photo: ui.photo, phone: ui.phone };
     const p = A.profile();
     A.afterRender.push(() => {
       const cv = document.getElementById('gcard'); if (cv) draw(cv, opts).catch(() => {});
@@ -206,6 +232,7 @@
       '<section class="card"><label class="field"><span>' + L('Festival', 'ପର୍ବ') + '</span><select id="gfest">' +
       list.map((x, k) => '<option value="' + k + '"' + (k === ui.i ? ' selected' : '') + '>' + esc(x.od) + ' · ' + esc(PS.fmtDate(x.date)) + ' (' + esc(when(x.date)) + ')</option>').join('') + '</select></label>' +
       '<div class="label">' + L('Design', 'ଡିଜାଇନ') + '</div><div class="chips">' +
+      (inf.pic ? chip(design === 'pic', 'ପର୍ବ ଛବି', () => { ui.design = 'pic'; A.render(); }) : '') +
       chip(design === 'maa', "ମା' ଦକ୍ଷିଣାକାଳୀ", () => { ui.design = 'maa'; A.render(); }) +
       chip(design === 'ganesh', 'ଶ୍ରୀଗଣେଶ', () => { ui.design = 'ganesh'; A.render(); }) +
       chip(design === 'suka', 'ଶୁକ', () => { ui.design = 'suka'; A.render(); }) + '</div>' +
