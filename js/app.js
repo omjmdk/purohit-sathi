@@ -634,6 +634,38 @@
       '<p class="small muted mb0">🛡 ' + L('Rakshya Kavach: lists and updates from OMJMDKS are digitally signed; changed or fake files are rejected.', 'ରକ୍ଷା କବଚ: OMJMDKS ର ତାଲିକା ଓ ଅପଡେଟ୍ ଡିଜିଟାଲ ଦସ୍ତଖତ ଯୁକ୍ତ; ବଦଳା କିମ୍ବା ନକଲି ଫାଇଲ ଗ୍ରହଣ ହୁଏ ନାହିଁ।') + '</p></section>';
   }
 
+  // ---------- Visiting card sheets for printing (A4: 10 cards, A3: 21 cards, with cutting lines) ----------
+  const SHEETS = {
+    A4: { w: 210, h: 297, cols: 2, rows: 5, n: 10, dpi: 300, pt: [595, 842] },
+    A3: { w: 297, h: 420, cols: 3, rows: 7, n: 21, dpi: 250, pt: [842, 1191] }
+  };
+  const vcSheet = () => (ui.vcSheet === 'A3' ? 'A3' : 'A4');
+  async function cardSheet(k) {
+    const S = SHEETS[k], mm = S.dpi / 25.4;
+    const card = document.createElement('canvas'); card.width = 1050; card.height = 600;
+    await PS_CARDS.visitingCard(card, profile());
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(S.w * mm); cv.height = Math.round(S.h * mm);
+    const c = cv.getContext('2d');
+    c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+    const cw = 89 * mm, ch = 51 * mm, gap = 4 * mm;
+    const gw = S.cols * cw + (S.cols - 1) * gap, gh = S.rows * ch + (S.rows - 1) * gap;
+    const x0 = (cv.width - gw) / 2, y0 = (cv.height - gh) / 2;
+    c.imageSmoothingQuality = 'high';
+    for (let r = 0; r < S.rows; r++) for (let q = 0; q < S.cols; q++) c.drawImage(card, x0 + q * (cw + gap), y0 + r * (ch + gap), cw, ch);
+    // cutting lines: thin grey lines in the margins, in line with every card edge
+    c.strokeStyle = '#9a9a9a'; c.lineWidth = Math.max(1, 0.15 * mm);
+    const mark = 4 * mm, off = 1.5 * mm;
+    const xs = [], ys = [];
+    for (let q = 0; q < S.cols; q++) xs.push(x0 + q * (cw + gap), x0 + q * (cw + gap) + cw);
+    for (let r = 0; r < S.rows; r++) ys.push(y0 + r * (ch + gap), y0 + r * (ch + gap) + ch);
+    c.beginPath();
+    xs.forEach((x) => { c.moveTo(x, y0 - off - mark); c.lineTo(x, y0 - off); c.moveTo(x, y0 + gh + off); c.lineTo(x, y0 + gh + off + mark); });
+    ys.forEach((y) => { c.moveTo(x0 - off - mark, y); c.lineTo(x0 - off, y); c.moveTo(x0 + gw + off, y); c.lineTo(x0 + gw + off + mark, y); });
+    c.stroke();
+    return cv;
+  }
+
   // ---------- Visiting card ----------
   function cardScreen() {
     const p = profile();
@@ -643,15 +675,27 @@
       (missing ? '<a class="banner warm" href="#/profile">' + icon('user', 18) + '<span>' + L('Add your name, mobile and photo in Profile to complete the card.', 'ପ୍ରୋଫାଇଲରେ ନାମ, ମୋବାଇଲ ଓ ଫଟୋ ଦିଅନ୍ତୁ।') + '</span></a>' : '') +
       '<div class="vcard-wrap"><canvas id="vcard" width="1050" height="600" role="img" aria-label="Visiting card preview"></canvas></div>' +
       '<p class="small muted center">' + L('Standard size 3.5 × 2 inch, 300 dpi — ready for a print shop.', '୩.୫ × ୨ ଇଞ୍ଚ — ପ୍ରିଣ୍ଟ ଦୋକାନ ପାଇଁ ପ୍ରସ୍ତୁତ।') + '</p>' +
-      '<div class="two"><button class="btn primary" ' + btnAttr(async () => { await PS_CARDS.shareOrDownload($('#vcard'), 'visiting-card.png', (p.nameEn || '') + ' ' + (p.phone || '')); }) + '>' + icon('chat', 18) + L('Send / save', 'ପଠାନ୍ତୁ') + '</button>' +
-      '<button class="btn ghost" ' + btnAttr(async () => {
-        const url = $('#vcard').toDataURL('image/png');
+      '<div><button class="btn primary" style="width:100%" ' + btnAttr(async () => { await PS_CARDS.shareOrDownload($('#vcard'), 'visiting-card.png', (p.nameEn || '') + ' ' + (p.phone || '')); }) + '>' + icon('chat', 18) + L('Send / save', 'ପଠାନ୍ତୁ') + '</button>' +
+      '</div>' +
+      '<section class="card"><h2 class="mt0">' + L('Print a sheet of cards', 'କାର୍ଡ ସିଟ୍ ପ୍ରିଣ୍ଟ') + '</h2>' +
+      '<p class="small muted mt0">' + L('Exact card size (89 × 51 mm) with cutting lines. Take the PDF to a print shop, or print yourself at 100% scale.', 'ସଠିକ ମାପ (୮୯ × ୫୧ ମିମି), କାଟିବା ଗାର ସହ। ପିଡିଏଫ ପ୍ରିଣ୍ଟ ଦୋକାନକୁ ନିଅନ୍ତୁ, କିମ୍ବା ୧୦୦% ମାପରେ ପ୍ରିଣ୍ଟ କରନ୍ତୁ।') + '</p>' +
+      '<div class="chips">' + ['A4', 'A3'].map((k) => '<button class="chip ' + (vcSheet() === k ? 'on' : '') + '" ' + btnAttr(() => { ui.vcSheet = k; render(); }) + '>' + k + ' · ' + L(SHEETS[k].n + ' cards', odNum(SHEETS[k].n) + 'ଟି କାର୍ଡ') + '</button>').join('') + '</div>' +
+      '<div class="two"><button class="btn ghost" ' + btnAttr(async () => {
+        const sheet = await cardSheet(vcSheet());
+        const k = vcSheet(), S = SHEETS[k];
         const w = window.open('', '_blank');
-        if (!w) return alert('Allow pop-ups to print');
-        w.document.write('<!doctype html><title>Visiting card</title><style>@page{size:A4;margin:10mm}body{margin:0;display:grid;grid-template-columns:repeat(2,89mm);gap:4mm;justify-content:center}img{width:89mm;height:51mm;border:0.2mm dashed #ccc}</style>' + Array(10).fill('<img src="' + url + '">').join(''));
+        if (!w) return alert(T('Allow pop-ups to print.', 'ପ୍ରିଣ୍ଟ ପାଇଁ ପପ୍-ଅପ୍ ଅନୁମତି ଦିଅନ୍ତୁ।'));
+        w.document.write('<!doctype html><title>Visiting cards ' + k + '</title><style>@page{size:' + k + ' portrait;margin:0}html,body{margin:0;padding:0}img{display:block;width:' + S.w + 'mm;height:' + S.h + 'mm}</style><img src="' + sheet.toDataURL('image/jpeg', 0.95) + '">');
         w.document.close();
         setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 700);
-      }) + '>' + icon('print', 18) + L('Print 10 on A4', 'A4ରେ ୧୦ଟି') + '</button></div>' +
+      }) + '>' + icon('print', 18) + L('Print', 'ପ୍ରିଣ୍ଟ') + ' ' + vcSheet() + '</button>' +
+      '<button class="btn primary" ' + btnAttr(async () => {
+        toast(T('Preparing…', 'ପ୍ରସ୍ତୁତ ହେଉଛି…'));
+        const k = vcSheet(), sheet = await cardSheet(k);
+        const blob = await PS_DOCS.toPdf([sheet], SHEETS[k].pt);
+        await PS_DOCS.shareFile(blob, 'visiting-cards-' + k + '.pdf', (p.nameEn || '') + ' — visiting cards ' + k);
+      }) + '>' + icon('file', 18) + L('PDF for print shop', 'ପ୍ରିଣ୍ଟ ଦୋକାନ ପାଇଁ ପିଡିଏଫ') + '</button></div>' +
+      '<p class="small muted mt0">' + L('In the print window choose paper size ' + vcSheet() + ' and scale 100% (not "fit to page").', 'ପ୍ରିଣ୍ଟ ୱିଣ୍ଡୋରେ କାଗଜ ' + vcSheet() + ' ଓ ମାପ ୧୦୦% ବାଛନ୍ତୁ ("fit to page" ନୁହେଁ)।') + '</p></section>' +
       '<a class="link center-block" href="#/profile">' + L('Edit details in Profile', 'ପ୍ରୋଫାଇଲରେ ବଦଳାନ୍ତୁ') + '</a>';
   }
 

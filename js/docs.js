@@ -175,7 +175,9 @@
     return new Promise((res) => canvas.toBlob(async (b) => res(new Uint8Array(await b.arrayBuffer())), 'image/jpeg', 0.88));
   }
   // Minimal PDF: one JPEG picture per A4 page.
-  async function toPdf(pages) {
+  // size = page size in points, [595, 842] is A4 (the default), [842, 1191] is A3
+  async function toPdf(pages, size) {
+    const PW = (size && size[0]) || 595, PH = (size && size[1]) || 842;
     const enc = new TextEncoder();
     const parts = []; const offsets = []; let len = 0;
     const push = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
@@ -189,8 +191,8 @@
     for (let i = 0; i < n; i++) {
       const pid = 3 + i * 3, cid = pid + 1, iid = pid + 2;
       const jpg = await jpegBytes(pages[i]);
-      obj(pid, () => push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im' + i + ' ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R >>'));
-      const content = 'q 595 0 0 842 0 0 cm /Im' + i + ' Do Q';
+      obj(pid, () => push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im' + i + ' ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R >>'));
+      const content = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im' + i + ' Do Q';
       obj(cid, () => push('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream'));
       obj(iid, () => { push('<< /Type /XObject /Subtype /Image /Width ' + pages[i].width + ' /Height ' + pages[i].height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n'); push(jpg); push('\nendstream'); });
     }
