@@ -67,7 +67,7 @@
             const cur = read(LS_C);
             if (!cur || d.seq > (cur.seq || 0)) {
               if (d.lists && typeof d.lists === 'object') {
-                write(LS_C, { seq: d.seq, date: d.date || '', lists: d.lists, gloss: d.gloss || {}, notice: d.notice || null });
+                write(LS_C, { seq: d.seq, date: d.date || '', lists: d.lists, gloss: d.gloss || {}, notice: d.notice || null, headlines: Array.isArray(d.headlines) ? d.headlines.map(String).slice(0, 8) : [] });
                 applyStored();
                 changed.push('content');
               }
@@ -106,6 +106,7 @@
     refresh, ready, verify,
     onChange: (fn) => listeners.push(fn),
     revoked: () => ((read(LS_R) || {}).serials || []),
+    headlines: () => { const c = read(LS_C); return c && Array.isArray(c.headlines) ? c.headlines.filter((x) => x && x.trim()).map((x) => x.slice(0, 160)) : []; },
     notice: () => { const c = read(LS_C); return c && c.notice && (c.notice.en || c.notice.od) ? c.notice : null; },
     info: () => ({ content: read(LS_C) ? { seq: read(LS_C).seq, date: read(LS_C).date } : null, revoked: read(LS_R), kavach: read(LS_K) })
   };

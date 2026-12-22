@@ -139,7 +139,8 @@
     const kavach = (lic.clockBack ? '<div class="banner warm">' + icon('sun', 18) + '<span>' + L("Your phone's date or time looks wrong. Please set the correct date in phone Settings.", 'ଫୋନର ତାରିଖ/ସମୟ ଭୁଲ ଦେଖାଯାଉଛି। ଫୋନ ସେଟିଂସରେ ଠିକ୍ ତାରିଖ ରଖନ୍ତୁ।') + '</span></div>' : '') +
       (lic.tamper ? '<a class="banner warm" href="#/activate">' + icon('key', 18) + '<span>' + L('The saved license on this phone was changed and is not valid. Please activate again with your key.', 'ଏହି ଫୋନରେ ରଖାଯାଇଥିବା ଲାଇସେନ୍ସ ବଦଳିଯାଇଛି। ଦୟାକରି ପୁଣି ସକ୍ରିୟ କରନ୍ତୁ।') + '</span></a>' : '') +
       (nt ? '<div class="banner notice">' + icon('sun', 18) + '<span>' + L(esc(nt.en || nt.od), esc(nt.od || nt.en)) + '</span></div>' : '');
-    return updBanner + news + kavach + renew + trialBanner + setup + hooks +
+    const ticker = window.PSX_HOOKS && PSX_HOOKS.homeTicker ? PSX_HOOKS.homeTicker() : '';
+    return ticker + updBanner + news + kavach + renew + trialBanner + setup + hooks +
       '<section class="hero">' +
       '<div class="darshan" aria-label="Darshan">' +
       '<figure class="arch"><div class="arch-frame"><img src="img/ganesh.jpg" alt="Lord Ganesh" width="480" height="600"></div><figcaption>' + L('Shri Ganeshaya Namah', 'ଶ୍ରୀ ଗଣେଶାୟ ନମଃ', 'stack') + '</figcaption></figure>' +

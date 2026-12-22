@@ -4,8 +4,9 @@ self.PS_CONFIG = {
   appNameOd: 'ପୁରୋହିତ ସାଥୀ',
   // When you publish an update on GitHub, raise this number AND the ?v= numbers in index.html (e.g. 1.3.0 -> 1.4.0)
   // and write what changed below. Phones see "Update available" and then "What's new".
-  version: '1.8.0',
+  version: '1.8.1',
   whatsNewEn: [
+    'Headline strip on Home: a scrolling Odia line with today\'s Panji, Rahu kala, your pujas today and tomorrow, coming festivals and news from OMJMDKS. Tap it to pause; turn it off in Settings',
     'Sankalpa sheet: open any booking → "Sankalpa sheet" for that day\'s month, paksha, tithi, nakshatra, samvat with the family\'s gotra and members',
     'Family details: add gotra and family members with rashi and nakshatra (Profile → Families)',
     'Muhurta helper: good days for marriage, griha pravesh, upanayana, namakarana and vehicle (Panji → Muhurta helper)',
@@ -30,6 +31,7 @@ self.PS_CONFIG = {
     'Dakshina & accounts, estimates, bills & receipts, Barshika reminders, backup to WhatsApp/Drive, feedback & referral'
   ],
   whatsNewOd: [
+    'ହୋମରେ ଶିରୋନାମା ପଟି: ଆଜିର ପାଞ୍ଜି, ରାହୁକାଳ, ଆଜି ଓ କାଲିର ପୂଜା, ଆଗାମୀ ପର୍ବ ଓ OMJMDKS ଖବର ଘୁରି ଦେଖାଏ। ଛୁଇଁଲେ ଅଟକେ; ସେଟିଂସରେ ବନ୍ଦ କରିପାରିବେ',
     'ସଙ୍କଳ୍ପ ପତ୍ର: ଯେକୌଣସି ବୁକିଂ ଖୋଲି "ସଙ୍କଳ୍ପ ପତ୍ର" — ସେଦିନର ମାସ, ପକ୍ଷ, ତିଥି, ନକ୍ଷତ୍ର, ସମ୍ବତ ସହ ପରିବାରର ଗୋତ୍ର ଓ ସଦସ୍ୟ',
     'ପରିବାର ବିବରଣୀ: ଗୋତ୍ର ଓ ପରିବାର ସଦସ୍ୟଙ୍କ ରାଶି, ନକ୍ଷତ୍ର ଯୋଡ଼ନ୍ତୁ (ପ୍ରୋଫାଇଲ → ଯଜମାନ ତାଲିକା)',
     'ଶୁଭ ମୁହୂର୍ତ୍ତ ସହାୟକ: ବିବାହ, ଗୃହପ୍ରବେଶ, ଉପନୟନ, ନାମକରଣ ଓ ଗାଡ଼ି ପାଇଁ ଶୁଭ ଦିନ (ପାଞ୍ଜି → ଶୁଭ ମୁହୂର୍ତ୍ତ)',

@@ -427,3 +427,15 @@ body.big-text .qty-btn { font-size: 15px; }
 .comb .right { text-align: right; min-width: 90px; }
 .pad-y { padding: 8px 0; border-bottom: 1px solid #f3e4d0; }
 .pad-y:last-child { border-bottom: 0; }
+
+/* v1.8.1: scrolling headline strip on Home (tap to pause) */
+.ticker { display: flex; align-items: stretch; background: linear-gradient(90deg, #6B1E0A, #7A1F1F); color: #FFE9B8; border-radius: 12px; overflow: hidden; margin: 0 0 12px; border: 1px solid #E8B04A; font-size: 14px; }
+.tk-tag { flex: none; background: #E8B04A; color: #5A1408; padding: 9px 10px; display: flex; align-items: center; font-size: 13px; }
+.tk-win { flex: 1; overflow: hidden; cursor: pointer; display: flex; align-items: center; }
+.tk-run { display: inline-flex; white-space: nowrap; padding: 9px 0; animation: tk-scroll 40s linear infinite; will-change: transform; }
+.tk-run span { padding: 0 6px; }
+.tk-run i { font-style: normal; color: #E8B04A; padding: 0 8px; }
+.ticker.paused .tk-run { animation-play-state: paused; }
+@keyframes tk-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.tk-dup { display: inline-flex; }
+@media (prefers-reduced-motion: reduce) { .tk-run { animation: none; white-space: normal; display: block; } .tk-dup { display: none; } }

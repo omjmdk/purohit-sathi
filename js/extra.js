@@ -20,6 +20,64 @@
     w.document.close(); setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 600);
   };
 
+  // ================= HEADLINE STRIP (Home) =================
+  // A scrolling Odia line: today's Panji, Rahu kala, the purohit's pujas today/tomorrow, the next festival,
+  // and OMJMDKS headlines published (signed) from the master app. Can be turned off in Settings.
+  const H = window.PSX_HOOKS = window.PSX_HOOKS || {};
+  function odTime(t) {
+    const [hh, mi] = t.split(':').map(Number);
+    const part = hh < 4 ? 'ରାତି' : hh < 12 ? 'ସକାଳ' : hh < 16 ? 'ଦିନ' : hh < 19 ? 'ସନ୍ଧ୍ୟା' : 'ରାତି';
+    return part + ' ' + odNum(((hh % 12) || 12) + ':' + String(mi).padStart(2, '0'));
+  }
+  function tickerItems() {
+    const out = [], p = A.profile(), today = A.todayIso();
+    const [y, m, d] = ymd(today);
+    try {
+      const x = P.day(y, m, d, p.city);
+      out.push('ଆଜି ' + x.weekday[1] + ' · ' + x.month[1] + ' ' + x.paksha[1] + ' ' + x.tithi[1] + ' · ' + x.nakshatra[1] + ' ନକ୍ଷତ୍ର · ସୂର୍ଯ୍ୟୋଦୟ ' + P.fmtTimeOd(x.sunrise));
+      out.push('ରାହୁକାଳ ' + P.fmtTimeOd(x.rahu[0]) + ' – ' + P.fmtTimeOd(x.rahu[1]));
+    } catch (e) {}
+    const tom = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+    const bs = S.get().bookings.filter((b) => b.status !== 'done' && b.status !== 'cancelled');
+    const say = (list, word) => {
+      if (!list.length) return;
+      list.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      out.push(word + ' ' + odNum(list.length) + 'ଟି ପୂଜା: ' + list.slice(0, 3).map((b) => ((D.TEMPLATES[b.tpl] || {}).od || '') + (b.time ? ' ' + odTime(b.time) : '')).join(', '));
+    };
+    say(bs.filter((b) => b.date === today), 'ଆଜି');
+    say(bs.filter((b) => b.date === tom), 'କାଲି');
+    try {
+      const evs = [];
+      for (let k = 0; k < 2; k++) {
+        const mm = ((m - 1 + k) % 12) + 1, yy = y + Math.floor((m - 1 + k) / 12);
+        const e = P.monthEvents(yy, mm, p.city);
+        Object.keys(e).forEach((dd) => e[dd].forEach((ev) => { const iso = yy + '-' + String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0'); if (iso >= today) evs.push([iso, ev]); }));
+      }
+      evs.sort((a, b) => a[0].localeCompare(b[0]));
+      const days = (iso) => Math.round((Date.parse(iso) - Date.parse(today)) / 86400000);
+      const when = (n) => n === 0 ? 'ଆଜି' : n === 1 ? 'କାଲି' : odNum(n) + ' ଦିନ ପରେ';
+      const fest = evs.find((x) => x[1][2] === 'fest' && days(x[0]) <= 10);
+      if (fest) out.push(when(days(fest[0])) + ' ' + fest[1][1] + ' · ଯଜମାନଙ୍କୁ ଶୁଭେଚ୍ଛା କାର୍ଡ ପଠାନ୍ତୁ');
+      evs.filter((x) => (x[1][2] === 'vrat' || x[1][2] === 'moon' || x[1][2] === 'sank') && days(x[0]) <= 1).forEach((x) => out.push(when(days(x[0])) + ' ' + x[1][1]));
+    } catch (e) {}
+    try { (window.PS_CONTENT && PS_CONTENT.headlines ? PS_CONTENT.headlines() : []).forEach((h) => out.push('📢 ' + h)); } catch (e) {}
+    return out;
+  }
+  H.homeTicker = function () {
+    let h = '';
+    const st = S.get().settings || {};
+    if (st.ticker !== false) {
+      const items = tickerItems();
+      if (items.length) {
+        const line = items.map((t) => '<span>' + esc(t) + '</span>').join('<i>✦</i>');
+        const secs = Math.max(18, Math.round(items.join(' ').length * 0.22));
+        h = '<div class="ticker od" role="marquee" aria-label="ଆଜିର ଖବର"><b class="tk-tag">🪔 ଆଜି</b><div class="tk-win" ' + btnAttr((e) => e.target.closest('.ticker').classList.toggle('paused')) + '>' +
+          '<div class="tk-run" style="animation-duration:' + secs + 's">' + line + '<i>✦</i><span class="tk-dup">' + line + '<i>✦</i></span></div></div></div>';
+      }
+    }
+    return h;
+  };
+
   // ================= SANKALPA SHEET =================
   // The day's values (from the Panji) and the family's details a purohit needs for the Sankalpa, on one page.
   function vikram(y, m, lunarIdx) { return (m > 4 || (m >= 3 && [11, 0, 1].includes(lunarIdx))) ? y + 57 : y + 56; }

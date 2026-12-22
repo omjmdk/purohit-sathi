@@ -459,6 +459,7 @@
       tog(st.bigText, 'Large text', 'ବଡ଼ ଅକ୍ଷର', L('Easier to read', 'ପଢ଼ିବା ସହଜ'), (e) => { st.bigText = e.target.checked; S.save(); applyLook(); render(); }) +
       tog(lk.splash, 'Splash screen when opening', 'ଖୋଲିବା ବେଳେ ସ୍ପ୍ଲାସ୍', L('Maa Dakhinakali darshan for 3 seconds', '୩ ସେକେଣ୍ଡ ମା\'ଙ୍କ ଦର୍ଶନ'), (e) => PS_LOCK.setSplash(e.target.checked)) +
       tog(lk.suka, 'Suka parrot greeting', 'ଶୁକ ଶୁଆର ପ୍ରଣାମ', L('After the splash: parrot call and "ପ୍ରଣାମ ପୁରୋହିତ ମହାଶୟ"', 'ସ୍ପ୍ଲାସ୍ ପରେ ଶୁଆର ଡାକ ଓ "ପ୍ରଣାମ ପୁରୋହିତ ମହାଶୟ"'), (e) => PS_LOCK.setSuka(e.target.checked)) +
+      tog(st.ticker !== false, 'Headline strip on Home', 'ହୋମରେ ଶିରୋନାମା ପଟି', L('Scrolling line: today\'s Panji, festivals, your pujas and OMJMDKS news', 'ଆଜିର ପାଞ୍ଜି, ପର୍ବ, ଆପଣଙ୍କ ପୂଜା ଓ OMJMDKS ଖବର'), (e) => { st.ticker = e.target.checked; S.save(); render(); }) +
       tog(st.bills !== false, 'Estimates, bills & receipts', 'ଆକଳନ, ବିଲ୍ ଓ ରସିଦ', L('Hide if you do not give bills', 'ବିଲ୍ ନ ଦେଲେ ଲୁଚାନ୍ତୁ'), (e) => { st.bills = e.target.checked; S.save(); render(); }) +
       '</section>';
   };
